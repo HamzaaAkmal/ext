@@ -6,14 +6,11 @@
   "permissions": [
     "storage",
     "tabs",
-    "alarms"
-  ],
-  "host_permissions": [
+    "alarms",
     "<all_urls>"
   ],
   "background": {
-    "service_worker": "service-worker.js",
-    "type": "module"
+    "scripts": ["background.js"]
   },
   "content_scripts": [
     {
@@ -40,7 +37,13 @@
   "web_accessible_resources": [
     {
       "resources": [
-        "assets/*"
+        "assets/*",
+        "safe_page.html",
+        "safe_page.css",
+        "safe_page.js",
+        "quiz_page.html",
+        "quiz_page.css",
+        "quiz_page.js"
       ],
       "matches": ["<all_urls>"]
     }
@@ -48,7 +51,11 @@
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'; font-src 'self' https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; connect-src 'self'  https://api.alhudud.xyz https://alhudud.xyz;"
   },
-
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "al-hudud@example.com"
+    }
+  },
   "incognito": "split"
 }
 

@@ -6,13 +6,13 @@
 // Simple function to close the current tab safely
 function closeCurrentTab() {
     try {
-        // Method 1: Try using Chrome extension API (requires tabs permission)
-        if (typeof chrome !== 'undefined' && chrome.tabs) {
-            chrome.tabs.getCurrent(tab => {
+        // Method 1: Try using browser extension API (requires tabs permission)
+        if (typeof browser !== 'undefined' && browser.tabs) {
+            browser.tabs.getCurrent(tab => {
                 if (tab && tab.id) {
-                    chrome.tabs.remove(tab.id, () => {
+                    browser.tabs.remove(tab.id, () => {
                         // Tab closed successfully
-                        console.info('Tab closed using Chrome API');
+                        console.info('Tab closed using browser API');
                     });
                 } else {
                     // Fallback if can't get current tab
@@ -20,11 +20,11 @@ function closeCurrentTab() {
                 }
             });
         } else {
-            // Fallback if Chrome API not available
+            // Fallback if browser API not available
             fallbackClose();
         }
     } catch (error) {
-        console.error('Error using Chrome API to close tab:', error);
+        console.error('Error using browser API to close tab:', error);
         fallbackClose();
     }
 }
@@ -59,15 +59,15 @@ function fallbackClose() {
 // Simple block count increment (local only, no external analytics)
 async function incrementBlockCount() {
     try {
-        if (typeof chrome !== 'undefined' && chrome.storage) {
+        if (typeof browser !== 'undefined' && browser.storage) {
             const today = new Date().toISOString().split('T')[0];
-            const result = await chrome.storage.local.get(['simpleBlockCount', 'dailyBlocks']);
+            const result = await browser.storage.local.get(['simpleBlockCount', 'dailyBlocks']);
             
             const totalBlocks = (result.simpleBlockCount || 0) + 1;
             const dailyBlocks = result.dailyBlocks || {};
             dailyBlocks[today] = (dailyBlocks[today] || 0) + 1;
             
-            await chrome.storage.local.set({
+            await browser.storage.local.set({
                 simpleBlockCount: totalBlocks,
                 dailyBlocks: dailyBlocks
             });

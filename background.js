@@ -1,12 +1,12 @@
-// This service worker acts as the background script for the extension.
+// This background script acts as the main script for the extension.
 // It listens for messages from content scripts, interacts with storage,
 // communicates with the backend API, and orchestrates actions like redirecting or showing overlays.
 
 // IMPORTANT: Replace with your actual backend API URL
 const BACKEND_URL = 'https://api.alhudud.xyz/analyze.php';
 // URL for the safe page hosted within the extension
-const SAFE_PAGE_URL_ENG = chrome.runtime.getURL("safe_page.html");
-const SAFE_PAGE_URL_URDU = chrome.runtime.getURL("safe_page.html"); // Add Urdu version URL
+const SAFE_PAGE_URL_ENG = browser.runtime.getURL("safe_page.html");
+const SAFE_PAGE_URL_URDU = browser.runtime.getURL("safe_page.html"); // Add Urdu version URL
 
 // Default Safe Page (can be made configurable later)
 const DEFAULT_SAFE_PAGE_URL = SAFE_PAGE_URL_ENG; // Use English safe page as default
@@ -39,29 +39,29 @@ const DAILY_CHALLENGES = [
     // Add more diverse challenges later
 ];
 */
-console.info("Al-Hudud Service Worker: Initialized."); // Changed to console.info
+console.info("Al-Hudud Background Script: Initialized."); // Changed to console.info
 
 // --- Set Uninstall URL ---
 // Sets a URL to be opened when the extension is uninstalled.
 const goodbyePageUrl = "https://alhudud.xyz/goodbye"; /* Replace with user's actual external URL */
-if (chrome.runtime.setUninstallURL) {
-    chrome.runtime.setUninstallURL(goodbyePageUrl)
+if (browser.runtime.setUninstallURL) {
+    browser.runtime.setUninstallURL(goodbyePageUrl)
         .then(() => {
-            console.info("Service Worker: Uninstall URL set to " + goodbyePageUrl); // Changed to console.info
+            console.info("Background Script: Uninstall URL set to " + goodbyePageUrl); // Changed to console.info
         })
         .catch(e => {
-            console.error("Service Worker: Failed to set uninstall URL:", e.message); // Added .message for cleaner error
+            console.error("Background Script: Failed to set uninstall URL:", e.message); // Added .message for cleaner error
         });
 } else {
-    console.warn("Service Worker: chrome.runtime.setUninstallURL API not available.");
-    // As a fallback, the existing chrome.management.onUninstalled listener can be used,
+    console.warn("Background Script: browser.runtime.setUninstallURL API not available.");
+    // As a fallback, the existing browser.management.onUninstalled listener can be used,
     // but setUninstallURL is preferred for reliability.
 }
 
 // --- On Installation/Update Listener ---
 // Handles tasks to be performed when the extension is first installed or updated to a new version.
-chrome.runtime.onInstalled.addListener(async (details) => {
-    console.info('Service Worker: onInstalled event. Reason:', details.reason);
+browser.runtime.onInstalled.addListener(async (details) => {
+    console.info('Background Script: onInstalled event. Reason:', details.reason);
     
     // Initialize storage values on install/update
 
@@ -79,7 +79,7 @@ chrome.runtime.onInstalled.addListener(async (details) => {
         initialBlurDisabled: true
         // Old daily challenge related sync values (currentChallenge, completedChallengesCount, challengePoints) removed.
     };
-    chrome.storage.sync.set(initialSyncSettings).then(() => {
+    browser.storage.sync.set(initialSyncSettings).then(() => {
         console.info("SW: Initial sync settings applied.");
     }).catch(e => {
         console.error("SW: Failed to initialize sync storage settings:", e);
@@ -115,7 +115,7 @@ chrome.runtime.onInstalled.addListener(async (details) => {
             },
             dailyBlockHistory: {} // For detailed block history
         };
-        chrome.storage.local.set(initialLocalSettings).then(() => {
+        browser.storage.local.set(initialLocalSettings).then(() => {
             console.info("SW: Initial local storage settings applied for new install.");
         }).catch(e => {
             console.error("SW: Failed to initialize local storage settings:", e);
@@ -125,7 +125,7 @@ chrome.runtime.onInstalled.addListener(async (details) => {
     // Assign a daily challenge on install/update
     /* // Disabling DAILY_CHALLENGES system
     if (details.reason === 'install' || details.reason === 'update') {
-        // console.info("Service Worker: Assigning new daily challenge due to install/update.");
+        // console.info("Background Script: Assigning new daily challenge due to install/update.");
         assignNewDailyChallenge(); // Ensure this is robust and handles its own errors
     }
     */
@@ -133,19 +133,19 @@ chrome.runtime.onInstalled.addListener(async (details) => {
     // Check if terms have been accepted (from local storage)
     // This needs to be done after ensuring storage is potentially initialized.
     if (details.reason === 'install' || details.reason === 'update') {
-        chrome.storage.local.get(['alHududTermsAccepted'], (result) => {
-            if (chrome.runtime.lastError) {
-                console.error("Service Worker: Error getting 'alHududTermsAccepted' on install:", chrome.runtime.lastError.message);
+        browser.storage.local.get(['alHududTermsAccepted'], (result) => {
+            if (browser.runtime.lastError) {
+                console.error("Background Script: Error getting 'alHududTermsAccepted' on install:", browser.runtime.lastError.message);
                 return;
             }
             if (!result.alHududTermsAccepted) {
-                console.info('Service Worker: Terms not accepted, user will see welcome screen in popup.');
+                console.info('Background Script: Terms not accepted, user will see welcome screen in popup.');
             } else {
-                console.info('Service Worker: Terms previously accepted.');
+                console.info('Background Script: Terms previously accepted.');
                 // Optional: Open dashboard on update for announcements etc.
-                // if (details.reason === 'update' && details.previousVersion !== chrome.runtime.getManifest().version) {
-                //     console.log('Service Worker: Updated, opening dashboard.');
-                //     chrome.tabs.create({ url: chrome.runtime.getURL("dashboard.html") });
+                // if (details.reason === 'update' && details.previousVersion !== browser.runtime.getManifest().version) {
+                //     console.log('Background Script: Updated, opening dashboard.');
+                //     browser.tabs.create({ url: browser.runtime.getURL("dashboard.html") });
                 // }
             }
         });
@@ -154,20 +154,20 @@ chrome.runtime.onInstalled.addListener(async (details) => {
 
 // --- On Startup Listener ---
 // Handles tasks to be performed when the browser starts and the extension is loaded.
-chrome.runtime.onStartup.addListener(async () => {
-    console.info('Service Worker: onStartup event triggered.');
+browser.runtime.onStartup.addListener(async () => {
+    console.info('Background Script: onStartup event triggered.');
     // assignNewDailyChallenge(); // Check and assign a daily challenge on startup - Disabled DAILY_CHALLENGES
     
     // Verify terms acceptance on startup as well
-    chrome.storage.local.get(['alHududTermsAccepted'], (result) => {
-        if (chrome.runtime.lastError) {
-            console.error("Service Worker: Error getting 'alHududTermsAccepted' on startup:", chrome.runtime.lastError.message);
+    browser.storage.local.get(['alHududTermsAccepted'], (result) => {
+        if (browser.runtime.lastError) {
+            console.error("Background Script: Error getting 'alHududTermsAccepted' on startup:", browser.runtime.lastError.message);
             return;
         }
         if (!result.alHududTermsAccepted) {
-            console.info('Service Worker: Terms not accepted on startup, user will see welcome screen in popup.');
+            console.info('Background Script: Terms not accepted on startup, user will see welcome screen in popup.');
         } else {
-            console.info('Service Worker: Terms accepted on startup.');
+            console.info('Background Script: Terms accepted on startup.');
         }
     });
 
@@ -179,27 +179,27 @@ chrome.runtime.onStartup.addListener(async () => {
 let incognitoRevokeQuizTriggered = false; // Module-level flag to prevent rapid re-triggering
 
 async function checkAndHandleIncognitoRevocation() {
-    if (!chrome.extension || typeof chrome.extension.isAllowedIncognitoAccess !== 'function') {
-        console.warn("Service Worker: Incognito access API not available. Skipping revocation check.");
+    if (!browser.extension || typeof browser.extension.isAllowedIncognitoAccess !== 'function') {
+        console.warn("Background Script: Incognito access API not available. Skipping revocation check.");
         return;
     }
 
     if (incognitoRevokeQuizTriggered) {
-        console.info("Service Worker: Incognito revocation check skipped, quiz already triggered recently."); // UNCOMMENTED
+        console.info("Background Script: Incognito revocation check skipped, quiz already triggered recently."); // UNCOMMENTED
         return;
     }
 
     try {
-        const settings = await chrome.storage.sync.get(['userEnabledIncognito', 'isEnabled', 'quizNeededToDisable']);
+        const settings = await browser.storage.sync.get(['userEnabledIncognito', 'isEnabled', 'quizNeededToDisable']);
 
         if (settings.userEnabledIncognito === true) {
-            chrome.extension.isAllowedIncognitoAccess(async (isAllowed) => {
+            browser.extension.isAllowedIncognitoAccess(async (isAllowed) => {
                 if (!isAllowed) {
-                    console.warn("Service Worker: User had Incognito mode enabled, but it's now disabled. Triggering quiz.");
+                    console.warn("Background Script: User had Incognito mode enabled, but it's now disabled. Triggering quiz.");
 
                     incognitoRevokeQuizTriggered = true; // Set flag to prevent immediate re-trigger
 
-                    await chrome.storage.sync.set({
+                    await browser.storage.sync.set({
                         isEnabled: true, // Re-enable protection
                         quizNeededToDisable: true, // Ensure quiz is needed
                         userEnabledIncognito: false, // Reset the flag, user needs to re-enable via welcome/settings
@@ -207,14 +207,14 @@ async function checkAndHandleIncognitoRevocation() {
                     });
 
                     // Open the quiz page
-                    chrome.tabs.create({ url: chrome.runtime.getURL("quiz_page.html") }).catch(e => {
-                        console.error("Service Worker: Failed to open quiz page for incognito revocation:", e.message);
+                    browser.tabs.create({ url: browser.runtime.getURL("quiz_page.html") }).catch(e => {
+                        console.error("Background Script: Failed to open quiz page for incognito revocation:", e.message);
                     });
 
                     // Show a notification
-                    chrome.notifications.create('incognitoRevoked', {
+                    browser.notifications.create('incognitoRevoked', {
                         type: 'basic',
-                        iconUrl: chrome.runtime.getURL('assets/icon48.jpeg'), // Ensure you have this asset
+                        iconUrl: browser.runtime.getURL('assets/icon48.jpeg'), // Ensure you have this asset
                         title: 'Al-Hudud: Action Required',
                         message: "Incognito mode access was disabled. Please complete the quiz to re-evaluate your commitment, or re-enable Incognito access via the extension's welcome/setup page.",
                         priority: 2
@@ -225,21 +225,21 @@ async function checkAndHandleIncognitoRevocation() {
                         incognitoRevokeQuizTriggered = false;
                     }, 60000); // Reset after 1 minute
                 } else {
-                    console.info("Service Worker: Incognito access still enabled as expected."); // UNCOMMENTED
+                    console.info("Background Script: Incognito access still enabled as expected."); // UNCOMMENTED
                 }
             });
         } else {
-            console.info("Service Worker: User did not have incognito explicitly enabled or flag already reset. Skipping revocation action."); // UNCOMMENTED
+            console.info("Background Script: User did not have incognito explicitly enabled or flag already reset. Skipping revocation action."); // UNCOMMENTED
         }
     } catch (e) {
-        console.error("Service Worker: Error during incognito revocation check:", e.message);
+        console.error("Background Script: Error during incognito revocation check:", e.message);
     }
 }
 
 // Call the check also when a new window is created, as this might indicate user activity
 // where they might have changed settings.
-chrome.windows.onCreated.addListener(() => {
-    console.info("Service Worker: New window created, checking incognito status."); // UNCOMMENTED
+browser.windows.onCreated.addListener(() => {
+    console.info("Background Script: New window created, checking incognito status."); // UNCOMMENTED
     // A short delay might be good if onCreated fires too early before settings are fully loaded or applied by user
     setTimeout(checkAndHandleIncognitoRevocation, 1000);
 });
@@ -259,9 +259,9 @@ async function incrementBlockAnalytics(blockType = 'normal') { // Added blockTyp
 
     let updatedSyncStreakCount = 0;
 
-    // --- Update chrome.storage.sync for streak and today's count (for dashboard popup) ---
+    // --- Update browser.storage.sync for streak and today's count (for dashboard popup) ---
     try {
-        const syncData = await chrome.storage.sync.get(['blockedCountToday', 'streakCount', 'lastBlockDate']);
+        const syncData = await browser.storage.sync.get(['blockedCountToday', 'streakCount', 'lastBlockDate']);
         let { blockedCountToday = 0, streakCount = 0, lastBlockDate } = syncData;
         const lastBlockDateObj = lastBlockDate ? new Date(new Date(lastBlockDate).setHours(0,0,0,0)) : null; // Normalize to start of day
 
@@ -282,7 +282,7 @@ async function incrementBlockAnalytics(blockType = 'normal') { // Added blockTyp
         
         updatedSyncStreakCount = streakCount; // Capture the streak count determined by sync logic
 
-        await chrome.storage.sync.set({
+        await browser.storage.sync.set({
             blockedCountToday: blockedCountToday,
             streakCount: streakCount,
             lastBlockDate: new Date(startOfTodayTimestamp).toISOString() // Store ISO string of start of today
@@ -292,10 +292,10 @@ async function incrementBlockAnalytics(blockType = 'normal') { // Added blockTyp
         console.error("SW (Sync): Failed to update daily streak/count in sync storage:", e.message);
     }
 
-    // --- Update userStats in chrome.storage.local (for badges) ---
+    // --- Update userStats in browser.storage.local (for badges) ---
     // This section also updates parts of blockingStats like todayBlocks, strict/normal mode blocks.
     try {
-        const data = await chrome.storage.local.get(['userStats', 'blockingStats']);
+        const data = await browser.storage.local.get(['userStats', 'blockingStats']);
         let currentLocalUserStats = data.userStats || { totalBlocks: 0, protectionStreak: 0 }; // Default if not present
         let currentBlockingStats = data.blockingStats || { todayBlocks: 0, strictModeBlocks: 0, normalModeBlocks: 0 };
 
@@ -310,7 +310,7 @@ async function incrementBlockAnalytics(blockType = 'normal') { // Added blockTyp
         }
 
         // Save updated blockingStats (excluding aggregate fields which are handled daily)
-        await chrome.storage.local.set({ blockingStats: currentBlockingStats });
+        await browser.storage.local.set({ blockingStats: currentBlockingStats });
         console.info("SW (Local): Updated blockingStats (today, strict/normal).");
 
         // This will save the updated userStats and trigger badge evaluation
@@ -321,9 +321,9 @@ async function incrementBlockAnalytics(blockType = 'normal') { // Added blockTyp
         console.error("SW (Local): Failed to update userStats/blockingStats for badges:", e.message);
     }
 
-    // --- Update chrome.storage.local for detailed daily block history (remains the same) ---
+    // --- Update browser.storage.local for detailed daily block history (remains the same) ---
     try {
-        const challengeSyncData = await chrome.storage.sync.get(['currentChallenge', 'completedChallengesCount', 'challengePoints']);
+        const challengeSyncData = await browser.storage.sync.get(['currentChallenge', 'completedChallengesCount', 'challengePoints']);
         let { currentChallenge, completedChallengesCount = 0, challengePoints = 0 } = challengeSyncData;
 
         if (currentChallenge && currentChallenge.assignedDate === todayDateString && !currentChallenge.completed) {
@@ -335,13 +335,13 @@ async function incrementBlockAnalytics(blockType = 'normal') { // Added blockTyp
                     // This type of challenge is primarily evaluated by assignNewDailyChallenge at the start of the *next* day.
                     // However, if a block occurs on the day of an abstinence challenge, we can log it.
                     if (currentBlockedCountToday > (challengeDefinition.targetBlockCount || 0) ) {
-                        console.info(`Service Worker: Abstinence challenge '${currentChallenge.description}' is now failing for today due to block.`); // UNCOMMENTED
+                        console.info(`Background Script: Abstinence challenge '${currentChallenge.description}' is now failing for today due to block.`); // UNCOMMENTED
                         // No state change here; the check at day transition will confirm failure.
                     }
                 } else if (challengeDefinition.type === "streak") {
                     if (currentStreakCount >= challengeDefinition.targetStreakCount) {
                         challengeCompletedThisUpdate = true;
-                        console.info(`Service Worker: Streak challenge '${currentChallenge.description}' conditions met!`); // UNCOMMENTED
+                        console.info(`Background Script: Streak challenge '${currentChallenge.description}' conditions met!`); // UNCOMMENTED
                     }
                 }
             }
@@ -350,18 +350,18 @@ async function incrementBlockAnalytics(blockType = 'normal') { // Added blockTyp
                 currentChallenge.completed = true;
                 completedChallengesCount++;
                 challengePoints += (currentChallenge.rewardPoints || 0);
-                await chrome.storage.sync.set({ currentChallenge, completedChallengesCount, challengePoints });
-                console.info(`Service Worker: Challenge '${currentChallenge.description}' marked complete. Points: ${challengePoints}, Total Completed: ${completedChallengesCount}`);
+                await browser.storage.sync.set({ currentChallenge, completedChallengesCount, challengePoints });
+                console.info(`Background Script: Challenge '${currentChallenge.description}' marked complete. Points: ${challengePoints}, Total Completed: ${completedChallengesCount}`);
             }
         }
     } catch (e) {
-        console.error("Service Worker: Error updating challenge progress:", e.message);
+        console.error("Background Script: Error updating challenge progress:", e.message);
     }
     
 
-    // --- Update chrome.storage.local for detailed daily block history ---
+    // --- Update browser.storage.local for detailed daily block history ---
     try {
-        const localData = await chrome.storage.local.get('dailyBlockHistory');
+        const localData = await browser.storage.local.get('dailyBlockHistory');
         let dailyBlockHistory = localData.dailyBlockHistory || {};
         
         // Increment block count for the specific day
@@ -376,25 +376,25 @@ async function incrementBlockAnalytics(blockType = 'normal') { // Added blockTyp
             }
         });
 
-        await chrome.storage.local.set({ dailyBlockHistory: dailyBlockHistory });
-        console.info(`Service Worker (Local): Updated daily block history for ${todayDateString}. Count: ${dailyBlockHistory[todayDateString]}`); // UNCOMMENTED
+        await browser.storage.local.set({ dailyBlockHistory: dailyBlockHistory });
+        console.info(`Background Script (Local): Updated daily block history for ${todayDateString}. Count: ${dailyBlockHistory[todayDateString]}`); // UNCOMMENTED
     } catch (e) {
-        console.error("Service Worker (Local): Failed to update daily block history in local storage:", e.message);
+        console.error("Background Script (Local): Failed to update daily block history in local storage:", e.message);
     }
 }
 
 
 // --- Listen for messages from content scripts ---
-chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+browser.runtime.onMessage.addListener((request, sender, sendResponse) => {
     // Ensure the message is from a content script in a tab with a valid ID and URL.
     if (!sender.tab || !sender.tab.id || !sender.url) {
-        console.warn("Service Worker: Received message without valid sender tab info (tab ID or URL missing).");
+        console.warn("Background Script: Received message without valid sender tab info (tab ID or URL missing).");
         return false; // No async response needed if sender is invalid.
     }
 
     // Handle the 'contentScriptInjected' message (Optional, for logging/state)
     if (request.action === "contentScriptInjected") {
-        console.info(`Service Worker: Content script injected into tab ${sender.tab.id} for URL: ${request.url} (Main frame: ${request.isMainFrame})`); // UNCOMMENTED
+        console.info(`Background Script: Content script injected into tab ${sender.tab.id} for URL: ${request.url} (Main frame: ${request.isMainFrame})`); // UNCOMMENTED
         // No direct action needed by SW for this message; analysis is triggered by 'analyzeContent'.
         // This can be useful for debugging content script injection issues.
         // the content script might send an analysis request anyway. The analysis logic handles skipping internal/safe pages.
@@ -403,8 +403,8 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 
      // Handle message from dashboard/settings/quiz about settings changes
      if (request.action === "settingsUpdated") {
-         console.info("Service Worker: Received settingsUpdated message (e.g., from dashboard)."); // UNCOMMENTED
-         // The service worker primarily reacts to direct chrome.storage.onChanged events for settings,
+         console.info("Background Script: Received settingsUpdated message (e.g., from dashboard)."); // UNCOMMENTED
+         // The background script primarily reacts to direct browser.storage.onChanged events for settings,
          // so this message acts more as a notification if needed for other specific background tasks.
          return false; // No async response
      }
@@ -418,14 +418,14 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 
      // Handle request from Quiz page to update isEnabled status
      if (request.action === "setIsEnabled") {
-          console.info(`Service Worker: Received request to set isEnabled to ${request.value}`); // UNCOMMENTED
-          chrome.storage.sync.set({ isEnabled: request.value, quizNeededToDisable: request.quizNeededToDisable })
+          console.info(`Background Script: Received request to set isEnabled to ${request.value}`); // UNCOMMENTED
+          browser.storage.sync.set({ isEnabled: request.value, quizNeededToDisable: request.quizNeededToDisable })
              .then(() => {
-                  console.info(`Service Worker: isEnabled set to ${request.value}. quizNeededToDisable set to ${request.quizNeededToDisable}.`); // UNCOMMENTED
+                  console.info(`Background Script: isEnabled set to ${request.value}. quizNeededToDisable set to ${request.quizNeededToDisable}.`); // UNCOMMENTED
                   sendResponse({ success: true }); 
              })
              .catch(e => {
-                  console.error("Service Worker: Failed to set isEnabled/quizNeededToDisable from Quiz page message:", e.message);
+                  console.error("Background Script: Failed to set isEnabled/quizNeededToDisable from Quiz page message:", e.message);
                   sendResponse({ success: false, error: e.message }); 
              });
           return true; // Indicate async response needed
@@ -433,14 +433,14 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 
     // Handle request from content script to check extension status
     if (request.action === "getExtensionStatus") {
-        console.info("Service Worker: Received getExtensionStatus request."); // UNCOMMENTED
-        chrome.storage.sync.get(['isEnabled'], (settings) => {
-            if (chrome.runtime.lastError) {
-                console.error("Service Worker: Error getting isEnabled for getExtensionStatus:", chrome.runtime.lastError.message);
+        console.info("Background Script: Received getExtensionStatus request."); // UNCOMMENTED
+        browser.storage.sync.get(['isEnabled'], (settings) => {
+            if (browser.runtime.lastError) {
+                console.error("Background Script: Error getting isEnabled for getExtensionStatus:", browser.runtime.lastError.message);
                 sendResponse({
                     isEnabled: false, // Assume disabled on error
                     isServiceWorkerActive: true, // It's active if it's responding
-                    error: chrome.runtime.lastError.message
+                    error: browser.runtime.lastError.message
                 });
             } else {
                 sendResponse({
@@ -461,39 +461,39 @@ async function handleContentAnalysis(request, sender) {
     const urlToAnalyze = request.data.url || tab.url; // Use URL from request data or tab.url
     const { textContent, imageUrls } = request.data;
 
-    // Avoid analyzing extension pages, internal URLs (chrome://, edge://, about:), or the safe page itself.
-    const extensionBaseUrl = chrome.runtime.getURL(""); 
+    // Avoid analyzing extension pages, internal URLs (browser://, edge://, about:), or the safe page itself.
+    const extensionBaseUrl = browser.runtime.getURL("");
     if (urlToAnalyze.startsWith('chrome://') ||
         urlToAnalyze.startsWith('edge://') ||
         urlToAnalyze.startsWith('about:') ||
         urlToAnalyze.startsWith(extensionBaseUrl)) {
-        console.info(`Service Worker: Skipping analysis for internal/extension URL: ${urlToAnalyze}`); // UNCOMMENTED
+        console.info(`Background Script: Skipping analysis for internal/extension URL: ${urlToAnalyze}`); // UNCOMMENTED
         // Ensure any UI elements (like scanning overlays) from content scripts are removed.
         sendMessageToTab(tab.id, { action: 'none' }, "SW: Error sending 'none' to content script (internal URL):");
         return;
     }
 
-    console.info(`Service Worker: Received content for analysis from tab ${tab.id}: ${urlToAnalyze}`); // UNCOMMENTED
+    console.info(`Background Script: Received content for analysis from tab ${tab.id}: ${urlToAnalyze}`); // UNCOMMENTED
 
     // 1. Check current extension settings (isEnabled, enableBlur, strictMode)
-    const settings = await chrome.storage.sync.get(['isEnabled', 'enableBlur', 'strictMode']);
+    const settings = await browser.storage.sync.get(['isEnabled', 'enableBlur', 'strictMode']);
     const isEnabled = settings.isEnabled !== false; // Default to true
     const enableBlur = settings.enableBlur !== false; // Default to true
     const strictMode = settings.strictMode === true; // Default to false if undefined
 
     if (!isEnabled) {
-        console.info(`Service Worker: Protection is disabled. Skipping analysis for tab ${tab.id}.`); // UNCOMMENTED
+        console.info(`Background Script: Protection is disabled. Skipping analysis for tab ${tab.id}.`); // UNCOMMENTED
         sendMessageToTab(tab.id, { action: 'none' }, "SW: Error sending 'none' to content script (protection disabled):");
         return;
     }
 
     // 2. Prepare data and call the backend API for content analysis
     try {
-        console.info(`Service Worker: Calling backend at ${BACKEND_URL} for analysis of ${urlToAnalyze}...`); // UNCOMMENTED
+        console.info(`Background Script: Calling backend at ${BACKEND_URL} for analysis of ${urlToAnalyze}...`); // UNCOMMENTED
         const controller = new AbortController();
         const timeoutId = setTimeout(() => {
             controller.abort();
-            console.warn(`Service Worker: Backend request for ${urlToAnalyze} timed out.`);
+            console.warn(`Background Script: Backend request for ${urlToAnalyze} timed out.`);
             20000; // 20 seconds timeout for the API call
         }, 20000); // 20-second timeout for API call
 
@@ -517,7 +517,7 @@ async function handleContentAnalysis(request, sender) {
             const errorDetails = await response.text(); 
             // Short, friendly error message with emoji
             const userFriendlyMessage = '😊 Alhamdulillah, try again!';
-            console.error(`Service Worker: Backend API error for ${urlToAnalyze}. Status: ${response.status}. Details: ${errorDetails.substring(0, 500)}`);
+            console.error(`Background Script: Backend API error for ${urlToAnalyze}. Status: ${response.status}. Details: ${errorDetails.substring(0, 500)}`);
             sendMessageToTab(tab.id, { action: 'notify_error', message: userFriendlyMessage }, "SW: Error sending notify_error after backend API error:");
             sendMessageToTab(tab.id, { action: 'none' }, "SW: Error sending 'none' after backend API error:"); // Clear any overlays
             return;
@@ -527,35 +527,35 @@ async function handleContentAnalysis(request, sender) {
         let analysisResult;
         try {
             const responseText = await response.text();
-            console.info(`Service Worker: Raw response from backend for ${urlToAnalyze}: ${responseText.substring(0, 200)}${responseText.length > 200 ? '...' : ''}`); // UNCOMMENTED
+            console.info(`Background Script: Raw response from backend for ${urlToAnalyze}: ${responseText.substring(0, 200)}${responseText.length > 200 ? '...' : ''}`); // UNCOMMENTED
             
             const parseResult = robustJsonParse(responseText); // Use robust parser
 
             if (parseResult.success) {
                 analysisResult = parseResult.data;
                 if (parseResult.extractionMethod) { // UNCOMMENTED
-                    console.info(`Service Worker: Successfully extracted JSON using ${parseResult.extractionMethod} method for ${urlToAnalyze}.`); // UNCOMMENTED
+                    console.info(`Background Script: Successfully extracted JSON using ${parseResult.extractionMethod} method for ${urlToAnalyze}.`); // UNCOMMENTED
                 } // UNCOMMENTED
             } else { // JSON parsing failed
-                console.error(`Service Worker: Failed to parse JSON response from backend for ${urlToAnalyze}. Error: ${parseResult.error}. Raw response: ${responseText.substring(0, 500)}`);
+                console.error(`Background Script: Failed to parse JSON response from backend for ${urlToAnalyze}. Error: ${parseResult.error}. Raw response: ${responseText.substring(0, 500)}`);
                 const userMessage = '😊 Alhamdulillah, try again!';
                 sendMessageToTab(tab.id, { action: 'notify_error', message: userMessage }, "SW: Error sending notify_error after JSON parse failure:");
                 sendMessageToTab(tab.id, { action: 'none' }, "SW: Error sending 'none' after JSON parse failure:");
                 return;
             }
         } catch (e) { // Catch error from response.text() itself
-            console.error(`Service Worker: Failed to read response text from backend for ${urlToAnalyze}:`, e.message);
+            console.error(`Background Script: Failed to read response text from backend for ${urlToAnalyze}:`, e.message);
             const userMessage = '😊 Alhamdulillah, try again!';
             sendMessageToTab(tab.id, { action: 'notify_error', message: userMessage }, "SW: Error sending notify_error after reading response text failure:");
             sendMessageToTab(tab.id, { action: 'none' }, "SW: Error sending 'none' after reading response text failure:");
             return;
         }
 
-        console.info(`Service Worker: Backend analysis result (parsed) for ${urlToAnalyze}:`, analysisResult); // UNCOMMENTED
+        console.info(`Background Script: Backend analysis result (parsed) for ${urlToAnalyze}:`, analysisResult); // UNCOMMENTED
 
         // Validate essential fields in the analysisResult
         if (!analysisResult || typeof analysisResult !== 'object' || !('suggestedAction' in analysisResult)) {
-            console.error(`Service Worker: Invalid response format from backend for ${urlToAnalyze}. Missing 'suggestedAction'. Result:`, analysisResult);
+            console.error(`Background Script: Invalid response format from backend for ${urlToAnalyze}. Missing 'suggestedAction'. Result:`, analysisResult);
             const userMessage = '😊 Alhamdulillah, try again!';
             sendMessageToTab(tab.id, { action: 'notify_error', message: userMessage }, "SW: Error sending notify_error for invalid response format:");
             sendMessageToTab(tab.id, { action: 'none' }, "SW: Error sending 'none' for invalid response format:");
@@ -569,7 +569,7 @@ async function handleContentAnalysis(request, sender) {
         const advice = analysisResult.advice || ''; // Default advice
         const overallSafety = analysisResult.overallSafety || 'unknown'; // Default safety if not provided
 
-        console.info(`Service Worker: Processing backend result - Suggested Action: ${backendSuggestedAction}, Overall Safety: ${overallSafety}, Strict Mode: ${strictMode} for ${urlToAnalyze}`); // UNCOMMENTED
+        console.info(`Background Script: Processing backend result - Suggested Action: ${backendSuggestedAction}, Overall Safety: ${overallSafety}, Strict Mode: ${strictMode} for ${urlToAnalyze}`); // UNCOMMENTED
 
         // Map backend suggestion + settings to a final action for the content script or browser.
         if (backendSuggestedAction === 'error' || overallSafety === 'error') { // Check for explicit error signals
@@ -600,38 +600,38 @@ async function handleContentAnalysis(request, sender) {
             actionPayload.blur = false; // Explicitly false otherwise
         }
 
-        console.info(`Service Worker: Final action for ${urlToAnalyze}: '${actionPayload.action}'. Blur: ${actionPayload.blur}. Reason: ${actionPayload.reason}`); // UNCOMMENTED
+        console.info(`Background Script: Final action for ${urlToAnalyze}: '${actionPayload.action}'. Blur: ${actionPayload.blur}. Reason: ${actionPayload.reason}`); // UNCOMMENTED
 
         // 4. Execute the final action
         if (actionPayload.action === 'redirect') {
-            console.info(`Service Worker: Redirecting tab ${tab.id} to ${DEFAULT_SAFE_PAGE_URL} due to strict mode or direct block.`); // UNCOMMENTED
+            console.info(`Background Script: Redirecting tab ${tab.id} to ${DEFAULT_SAFE_PAGE_URL} due to strict mode or direct block.`); // UNCOMMENTED
             // Send a quick notification to the content script before redirecting (it might not always be processed in time).
             sendMessageToTab(tab.id, { action: 'notify', message: 'Content blocked. Redirecting to safe page...', type: 'warning', duration: 2000 }, "SW: Error sending pre-redirect notification:");
             
-            incrementBlockAnalytics().catch(e => console.error("Service Worker: Failed to increment block analytics after redirect decision:", e.message));
+            incrementBlockAnalytics().catch(e => console.error("Background Script: Failed to increment block analytics after redirect decision:", e.message));
             
-            chrome.tabs.update(tab.id, { url: DEFAULT_SAFE_PAGE_URL }).catch(error => {
-                console.error(`Service Worker: Failed to redirect tab ${tab.id}:`, error.message);
+            browser.tabs.update(tab.id, { url: DEFAULT_SAFE_PAGE_URL }).catch(error => {
+                console.error(`Background Script: Failed to redirect tab ${tab.id}:`, error.message);
             });
 
         } else if (actionPayload.action === 'show_block_overlay') {
-             console.info(`Service Worker: Sending '${actionPayload.action}' to content script for tab ${tab.id} (${urlToAnalyze}).`); // UNCOMMENTED
-             incrementBlockAnalytics().catch(e => console.error("Service Worker: Failed to increment block analytics after overlay decision:", e.message));
+             console.info(`Background Script: Sending '${actionPayload.action}' to content script for tab ${tab.id} (${urlToAnalyze}).`); // UNCOMMENTED
+             incrementBlockAnalytics().catch(e => console.error("Background Script: Failed to increment block analytics after overlay decision:", e.message));
              
              // Send message to content script, with a retry for critical blocking actions.
              sendMessageToTab(tab.id, actionPayload, `SW: Error sending '${actionPayload.action}' (attempt 1):`);
              setTimeout(() => { // Retry mechanism
-                 console.info(`Service Worker: Retrying critical action '${actionPayload.action}' for tab ${tab.id}`); // UNCOMMENTED
+                 console.info(`Background Script: Retrying critical action '${actionPayload.action}' for tab ${tab.id}`); // UNCOMMENTED
                  sendMessageToTab(tab.id, actionPayload, `SW: Error sending '${actionPayload.action}' (retry):`);
              }, 500);
 
          } else { // For 'warn', 'none', 'notify_error'
-            console.info(`Service Worker: Sending non-blocking action '${actionPayload.action}' to content script for tab ${tab.id} (${urlToAnalyze}).`); // UNCOMMENTED
+            console.info(`Background Script: Sending non-blocking action '${actionPayload.action}' to content script for tab ${tab.id} (${urlToAnalyze}).`); // UNCOMMENTED
             sendMessageToTab(tab.id, actionPayload, `SW: Error sending action '${actionPayload.action}':`);
         }
 
     } catch (e) { // Catch any unexpected errors during the entire handleContentAnalysis process
-        console.error(`Service Worker: Unexpected error during content analysis for ${urlToAnalyze}:`, e.message, e.stack);
+        console.error(`Background Script: Unexpected error during content analysis for ${urlToAnalyze}:`, e.message, e.stack);
         const userMessage = '😊 Alhamdulillah, try again!';
         sendMessageToTab(tab.id, { action: 'notify_error', message: userMessage }, "SW: Error sending notify_error after unexpected exception:");
         sendMessageToTab(tab.id, { action: 'none' }, "SW: Error sending 'none' after unexpected exception:"); // Ensure UI is cleared
@@ -682,7 +682,7 @@ function sendMessageToTab(tabId, message, errorLogPrefix = "SW: Error sending me
         console.warn("sendMessageToTab: Invalid tabId provided:", tabId); // Keep this warn
         return;
     }
-    chrome.tabs.sendMessage(tabId, message).catch(error => {
+    browser.tabs.sendMessage(tabId, message).catch(error => {
         const commonErrors = ["Could not establish connection.", "Receiving end does not exist.", "The tab was closed."];
         if (commonErrors.some(eMsg => error.message.includes(eMsg))) {
             console.info(`SW: Message to tab ${tabId} failed, likely because tab is no longer accessible: ${error.message.substring(0,100)}`); // Keep this info for debugging specific scenarios
@@ -695,11 +695,11 @@ function sendMessageToTab(tabId, message, errorLogPrefix = "SW: Error sending me
 
 // --- Uninstall Listener ---
 // Logs when the extension is uninstalled. The goodbye page is set via setUninstallURL.
-// chrome.management.onUninstalled.addListener((id) => {
-//   console.log(`Service Worker: Extension with ID ${id} is being uninstalled (detected by management API).`);
+// browser.management.onUninstalled.addListener((id) => {
+//   console.log(`Background Script: Extension with ID ${id} is being uninstalled (detected by management API).`);
 //   // Check if the uninstalled extension is this one
-//   if (chrome.runtime.id === id) {
-//     console.log("Service Worker: Self-uninstall detected via management API.");
+//   if (browser.runtime.id === id) {
+//     console.log("Background Script: Self-uninstall detected via management API.");
 //     // The goodbye page should ideally be opened by setUninstallURL.
 //     // This listener can serve as a log or a less reliable fallback.
 //   }
@@ -707,9 +707,9 @@ function sendMessageToTab(tabId, message, errorLogPrefix = "SW: Error sending me
 
 // Listener for changes in storage, especially if userEnabledIncognito is set from welcome page later.
 // This is more for reacting if the flag is set AFTER the initial startup checks.
-chrome.storage.onChanged.addListener((changes, namespace) => {
+browser.storage.onChanged.addListener((changes, namespace) => {
     if (namespace === 'sync' && changes.userEnabledIncognito) {
-        console.info("Service Worker: 'userEnabledIncognito' changed in sync storage. New value:", changes.userEnabledIncognito.newValue); // UNCOMMENTED
+        console.info("Background Script: 'userEnabledIncognito' changed in sync storage. New value:", changes.userEnabledIncognito.newValue); // UNCOMMENTED
         // If it's set to true, and we haven't recently triggered the quiz, might be worth a check.
         // However, the primary check points are startup and window creation.
         // This could lead to loops if not careful. For now, rely on startup/window creation.
@@ -836,7 +836,7 @@ const BADGES = [
 // --- Badge Management Functions (Service Worker Version) ---
 async function loadBadgesDataServiceWorker() {
     try {
-        const result = await chrome.storage.local.get(['badgesData', 'userStats']);
+        const result = await browser.storage.local.get(['badgesData', 'userStats']);
         return {
             badgesData: result.badgesData || {},
             userStats: result.userStats || { // Ensure default structure exists
@@ -864,7 +864,7 @@ async function loadBadgesDataServiceWorker() {
 
 async function saveBadgesDataServiceWorker(badgesData, userStats) {
     try {
-        await chrome.storage.local.set({
+        await browser.storage.local.set({
             badgesData: badgesData,
             userStats: userStats
         });
@@ -939,9 +939,9 @@ async function checkAndAwardBadgesServiceWorker(userStats) {
     if (newlyEarned.length > 0) {
         newlyEarned.forEach((badge, index) => {
             setTimeout(() => {
-                chrome.notifications.create(`badge-${badge.id}-${Date.now()}`, {
+                browser.notifications.create(`badge-${badge.id}-${Date.now()}`, {
                     type: 'basic',
-                    iconUrl: chrome.runtime.getURL('assets/icon48.jpeg'),
+                    iconUrl: browser.runtime.getURL('assets/icon48.jpeg'),
                     title: 'Badge Earned!',
                     message: `You've earned the "${badge.title}" badge ${badge.icon}!`
                 });
@@ -985,7 +985,7 @@ const DAILY_ANALYTICS_ALARM_NAME = 'dailyAnalyticsUpdate';
 async function updateAggregateBlockStats() {
     console.info("SW: Running updateAggregateBlockStats");
     try {
-        const data = await chrome.storage.local.get(['dailyBlockHistory', 'blockingStats']);
+        const data = await browser.storage.local.get(['dailyBlockHistory', 'blockingStats']);
         let dailyHistory = data.dailyBlockHistory || {};
         let currentBlockingStats = data.blockingStats || {
             totalBlocks30Days: 0,
@@ -1050,7 +1050,7 @@ async function updateAggregateBlockStats() {
         // Today's blocks are reset by another function called by the alarm.
         // Strict/Normal mode blocks are cumulative and not reset here.
 
-        await chrome.storage.local.set({ blockingStats: currentBlockingStats });
+        await browser.storage.local.set({ blockingStats: currentBlockingStats });
         console.info("SW: Updated aggregate blockingStats:", currentBlockingStats);
 
     } catch (error) {
@@ -1063,13 +1063,13 @@ async function resetTodayBlockCounts() {
     console.info("SW: Resetting today's block counts.");
     try {
         // Reset sync storage for popup display
-        await chrome.storage.sync.set({ blockedCountToday: 0 });
+        await browser.storage.sync.set({ blockedCountToday: 0 });
 
         // Reset local blockingStats for analytics tab
-        const data = await chrome.storage.local.get('blockingStats');
+        const data = await browser.storage.local.get('blockingStats');
         let currentBlockingStats = data.blockingStats || {};
         currentBlockingStats.todayBlocks = 0;
-        await chrome.storage.local.set({ blockingStats: currentBlockingStats });
+        await browser.storage.local.set({ blockingStats: currentBlockingStats });
         console.info("SW: Today's block counts reset in sync and local storage.");
     } catch (error) {
         console.error("SW: Error resetting today's block counts:", error);
@@ -1079,9 +1079,9 @@ async function resetTodayBlockCounts() {
 // Function to manage protectionActiveSessionStartTime
 async function updateProtectionSessionStartTime() {
     try {
-        const syncSettings = await chrome.storage.sync.get('isEnabled');
+        const syncSettings = await browser.storage.sync.get('isEnabled');
         if (syncSettings.isEnabled !== false) { // isEnabled is true or undefined (treat undefined as true)
-            const localSettings = await chrome.storage.local.get('protectionActiveSessionStartTime');
+            const localSettings = await browser.storage.local.get('protectionActiveSessionStartTime');
             let startTime = localSettings.protectionActiveSessionStartTime;
             const now = new Date();
             const todayDateString = now.toISOString().split('T')[0];
@@ -1095,11 +1095,11 @@ async function updateProtectionSessionStartTime() {
                 }
             }
             // If no start time, or it's from a previous day, set it to now.
-            await chrome.storage.local.set({ protectionActiveSessionStartTime: Date.now() });
+            await browser.storage.local.set({ protectionActiveSessionStartTime: Date.now() });
             console.info("SW: protectionActiveSessionStartTime updated to now.");
         } else {
             // Protection is disabled
-            await chrome.storage.local.set({ protectionActiveSessionStartTime: null });
+            await browser.storage.local.set({ protectionActiveSessionStartTime: null });
             console.info("SW: Protection is disabled, cleared protectionActiveSessionStartTime.");
         }
     } catch (error) {
@@ -1109,7 +1109,7 @@ async function updateProtectionSessionStartTime() {
 
 
 // --- Alarm Listener ---
-chrome.alarms.onAlarm.addListener(async (alarm) => {
+browser.alarms.onAlarm.addListener(async (alarm) => {
     if (alarm.name === DAILY_ANALYTICS_ALARM_NAME) {
         console.info("SW: Daily analytics alarm triggered.");
         await resetTodayBlockCounts();
@@ -1121,14 +1121,14 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
 
 // --- Setup Alarms on Startup/Install ---
 function setupDailyAlarm() {
-    chrome.alarms.get(DAILY_ANALYTICS_ALARM_NAME, (alarm) => {
+    browser.alarms.get(DAILY_ANALYTICS_ALARM_NAME, (alarm) => {
         if (!alarm) { // Only create if it doesn't exist
             // Get current time and calculate time until next 1 AM (or a suitable time like early morning)
             const now = new Date();
             const nextRun = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 1, 0, 0, 0); // Next day at 1:00 AM
             const delayInMinutes = Math.max(1, Math.round((nextRun.getTime() - now.getTime()) / 60000) ); // Ensure delay is at least 1 minute
 
-            chrome.alarms.create(DAILY_ANALYTICS_ALARM_NAME, {
+            browser.alarms.create(DAILY_ANALYTICS_ALARM_NAME, {
                 // when: nextRun.getTime(), // Use 'when' for a specific first run time if not using delayInMinutes for first run
                 delayInMinutes: delayInMinutes, // Time until first run
                 periodInMinutes: 24 * 60    // Repeat every 24 hours
@@ -1141,14 +1141,14 @@ function setupDailyAlarm() {
 }
 
 // Call setupDailyAlarm on extension install and startup
-chrome.runtime.onInstalled.addListener(async (details) => {
+browser.runtime.onInstalled.addListener(async (details) => {
     // ... (existing onInstalled code before this, like sync/local init)
     setupDailyAlarm();
     await updateProtectionSessionStartTime(); // Initialize on install
     // ... (existing onInstalled code after this, like welcome page redirect)
 });
 
-chrome.runtime.onStartup.addListener(async () => {
+browser.runtime.onStartup.addListener(async () => {
     // ... (existing onStartup code before this)
     setupDailyAlarm();
     await updateProtectionSessionStartTime(); // Initialize on startup
@@ -1156,7 +1156,7 @@ chrome.runtime.onStartup.addListener(async () => {
 });
 
 // Modify existing storage.onChanged listener
-chrome.storage.onChanged.addListener(async (changes, namespace) => {
+browser.storage.onChanged.addListener(async (changes, namespace) => {
     // ... (existing listener code for 'local' namespace) ...
     if (namespace === 'local') {
         if (changes.challengeStats || changes.userStats) {

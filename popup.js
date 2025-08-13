@@ -16,9 +16,9 @@ const AVAILABLE_THEMES = [
 // --- Helper functions ---
 async function checkTermsAndShowWelcome() {
     try {
-        const localData = await chrome.storage.local.get(['alHududTermsAccepted']);
-        if (chrome.runtime.lastError) {
-            console.error("Popup: Error getting local storage data:", chrome.runtime.lastError.message);
+        const localData = await browser.storage.local.get(['alHududTermsAccepted']);
+        if (browser.runtime.lastError) {
+            console.error("Popup: Error getting local storage data:", browser.runtime.lastError.message);
             return true; // Show welcome on error
         }
 
@@ -87,7 +87,7 @@ function switchToMainMode() {
 }
 
 function getExtensionUrl(path) {
-    return chrome.runtime.getURL(path);
+    return browser.runtime.getURL(path);
 }
 
 // Get random insight or reminder
@@ -250,7 +250,7 @@ document.addEventListener('DOMContentLoaded', async function() {
                 'isEnabled', 'quizNeededToDisable', 'blockedCountToday', 'streakCount',
                 'enableBlur', 'strictMode', 'theme', 'preferredLanguage', 'initialBlurDisabled' // Added
             ];
-            const loadedData = await chrome.storage.sync.get(dataToGet);
+            const loadedData = await browser.storage.sync.get(dataToGet);
 
             // --- Preferred Language ---
             currentPreferredLanguage = loadedData.preferredLanguage || 'en';
@@ -326,7 +326,7 @@ document.addEventListener('DOMContentLoaded', async function() {
        body.classList.add(themeValue);
        
        // Save theme preference
-       chrome.storage.sync.set({ theme: themeValue });
+       browser.storage.sync.set({ theme: themeValue });
        
        // Update global theme tracker
        currentTheme = themeValue;
@@ -345,7 +345,7 @@ document.addEventListener('DOMContentLoaded', async function() {
    // --- Load Extension Information from Manifest ---
    function loadExtensionInfo() {
        try {
-           const manifest = chrome.runtime.getManifest();
+           const manifest = browser.runtime.getManifest();
            
            // Update extension name
            const aboutExtensionName = document.getElementById('aboutExtensionName');
@@ -830,7 +830,7 @@ async function checkServiceStatus() {
                const intendedToBeEnabled = enableDisableToggle.checked;
                
                try {
-                   const syncSettings = await chrome.storage.sync.get(['isEnabled', 'quizNeededToDisable']);
+                   const syncSettings = await browser.storage.sync.get(['isEnabled', 'quizNeededToDisable']);
                    const currentlyIsEnabled = syncSettings.isEnabled === true;
 
                    if (intendedToBeEnabled && !currentlyIsEnabled) {
@@ -851,14 +851,14 @@ async function checkServiceStatus() {
 
                    if (!intendedToBeEnabled && currentlyIsEnabled) { // Trying to turn OFF
                        if (syncSettings.quizNeededToDisable !== false) {
-                           chrome.tabs.create({ url: chrome.runtime.getURL('quiz_page.html') });
+                           browser.tabs.create({ url: browser.runtime.getURL('quiz_page.html') });
                            enableDisableToggle.checked = true; // Revert UI toggle until quiz is passed
                            return;
                        }
                    }
                    
                    // Proceed to update storage if not showing modal or redirecting to quiz
-                   await chrome.storage.sync.set({ isEnabled: intendedToBeEnabled });
+                   await browser.storage.sync.set({ isEnabled: intendedToBeEnabled });
                    
                    // Update UI text
                    if (protectionStatusTextSpan) {
@@ -875,7 +875,7 @@ async function checkServiceStatus() {
                } catch (error) {
                    console.error('Error updating protection status:', error);
                    // Revert toggle to its actual state from storage on error
-                   const syncData = await chrome.storage.sync.get(['isEnabled']);
+                   const syncData = await browser.storage.sync.get(['isEnabled']);
                    enableDisableToggle.checked = syncData.isEnabled === true;
                    showGlobalStatusMessage('Error updating protection status', 'error');
                }
@@ -885,7 +885,7 @@ async function checkServiceStatus() {
        if (termsAcceptButton) {
            termsAcceptButton.addEventListener('click', async () => {
                // Enable protection when user accepts
-               await chrome.storage.sync.set({ isEnabled: true });
+               await browser.storage.sync.set({ isEnabled: true });
                if (enableDisableToggle) enableDisableToggle.checked = true;
                if (protectionStatusTextSpan) {
                    protectionStatusTextSpan.textContent = window.AlHududLocalization.translations[currentPreferredLanguage].protectionStatusEnabled;
@@ -925,7 +925,7 @@ async function checkServiceStatus() {
                    const strictMode = strictModeCheckboxPopup?.checked === true;
                    const initialBlurDisabled = disableInitialPageBlurToggle?.checked === true; // Added
                    
-                   await chrome.storage.sync.set({ enableBlur, strictMode, initialBlurDisabled }); // Added initialBlurDisabled
+                   await browser.storage.sync.set({ enableBlur, strictMode, initialBlurDisabled }); // Added initialBlurDisabled
                    
                    showGlobalStatusMessage('Settings saved successfully', 'success');
                } catch (error) {
@@ -938,8 +938,8 @@ async function checkServiceStatus() {
        // Open incognito settings
        if (openIncognitoSettingsPopupBtn) {
            openIncognitoSettingsPopupBtn.addEventListener('click', () => {
-               if (chrome.runtime && chrome.runtime.id) {
-                   chrome.tabs.create({ url: 'chrome://extensions/?id=' + chrome.runtime.id });
+               if (browser.runtime && browser.runtime.id) {
+                   browser.tabs.create({ url: 'about:addons' });
                } else {
                    showGlobalStatusMessage('Could not open extension settings', 'error');
                }
@@ -1082,7 +1082,7 @@ async function checkServiceStatus() {
                const newLanguage = languageSelect.value;
                
                // Save language preference
-               chrome.storage.sync.set({ preferredLanguage: newLanguage });
+               browser.storage.sync.set({ preferredLanguage: newLanguage });
                
                // Update current language
                currentPreferredLanguage = newLanguage;
@@ -1214,7 +1214,7 @@ async function checkServiceStatus() {
    showPopupContent();
 
     // --- Storage Change Listener for Dynamic UI Updates ---
-    chrome.storage.onChanged.addListener((changes, namespace) => {
+    browser.storage.onChanged.addListener((changes, namespace) => {
         if (namespace === 'local') {
             let refreshBadges = false;
             let refreshAnalytics = false;
@@ -1240,8 +1240,8 @@ async function checkServiceStatus() {
                 // by the direct call to updateAnalyticsDisplayPopup based on specific storage changes.
                  // Also update the dashboard snippet if it shows analytics like streak/blocks
                 if (typeof updateAnalyticsDisplayPopup === 'function' && changes.blockingStats) { // Example, needs specific data
-                     chrome.storage.sync.get(['blockedCountToday', 'streakCount']).then(syncData => {
-                        chrome.storage.local.get(['userStats']).then(localData => {
+                     browser.storage.sync.get(['blockedCountToday', 'streakCount']).then(syncData => {
+                        browser.storage.local.get(['userStats']).then(localData => {
                             updateAnalyticsDisplayPopup({...syncData, ...localData.userStats}); // Combine relevant data
                         });
                      });
@@ -1252,7 +1252,7 @@ async function checkServiceStatus() {
         if (namespace === 'sync') {
             if (changes.blockedCountToday || changes.streakCount) {
                  console.log("Popup: Detected sync changes for blockedCountToday or streakCount. Refreshing dashboard analytics snippet.");
-                 chrome.storage.sync.get(['blockedCountToday', 'streakCount']).then(syncData => {
+                 browser.storage.sync.get(['blockedCountToday', 'streakCount']).then(syncData => {
                     updateAnalyticsDisplayPopup(syncData);
                  });
             }
@@ -1384,7 +1384,7 @@ const ISLAMIC_CHALLENGES = [
 async function loadChallengesData() {
     try {
         // Load 'activeChallenges' array for the new system
-        const result = await chrome.storage.local.get(['challengesData', 'activeChallenges', 'challengeStats']);
+        const result = await browser.storage.local.get(['challengesData', 'activeChallenges', 'challengeStats']);
         return {
             challengesData: result.challengesData || {}, // Keep for compatibility if used elsewhere
             activeChallenges: result.activeChallenges || [], // Array of active challenges
@@ -1412,7 +1412,7 @@ async function loadChallengesData() {
 
 async function saveChallengesData(challengesData, activeChallenges, challengeStats) {
     try {
-        await chrome.storage.local.set({
+        await browser.storage.local.set({
             challengesData: challengesData, // Keep if used, else remove
             activeChallenges: activeChallenges, // Save the array
             challengeStats: challengeStats
@@ -1677,7 +1677,7 @@ async function markTodayComplete(challengeId) { // Fixed function - takes challe
 
         // Check if this was a prayer challenge for special badge tracking
         if (challengeToUpdate.category === 'Prayer') {
-            const { userStats: currentLocalUserStatsForPrayer } = await chrome.storage.local.get('userStats');
+            const { userStats: currentLocalUserStatsForPrayer } = await browser.storage.local.get('userStats');
             userStatsUpdates.prayerChallengesCompleted = ((currentLocalUserStatsForPrayer && currentLocalUserStatsForPrayer.prayerChallengesCompleted) || 0) + 1;
         }
 
@@ -1825,10 +1825,10 @@ function setupWelcomeFormHandlers() {
 
             try {
                 // Save terms acceptance
-                await chrome.storage.local.set({ 'alHududTermsAccepted': true });
+                await browser.storage.local.set({ 'alHududTermsAccepted': true });
                 
                 // Save other settings
-                await chrome.storage.sync.set({
+                await browser.storage.sync.set({
                     isEnabled: false, // Start disabled by default
                     quizNeededToDisable: true,
                     strictMode: enableStrictByDefault,
@@ -1867,7 +1867,7 @@ function setupWelcomeFormHandlers() {
     if (disagreeButton) {
         disagreeButton.addEventListener('click', async () => {
             try {
-                await chrome.storage.sync.set({
+                await browser.storage.sync.set({
                     isEnabled: false,
                     strictMode: false,
                     quizNeededToDisable: true
@@ -1889,7 +1889,7 @@ function setupWelcomeFormHandlers() {
             const newLanguage = languageSelect.value;
             
             // Save language preference
-            chrome.storage.sync.set({ preferredLanguage: newLanguage });
+            browser.storage.sync.set({ preferredLanguage: newLanguage });
             
             // Update current language
             currentPreferredLanguage = newLanguage;
@@ -1916,8 +1916,8 @@ function checkIncognitoStatusOriginal() {
     
     if (!enableIncognitoCheckbox || !incognitoStatusDiv) return;
 
-    if (chrome?.extension?.isAllowedIncognitoAccess) {
-        chrome.extension.isAllowedIncognitoAccess((isAllowed) => {
+    if (browser?.extension?.isAllowedIncognitoAccess) {
+        browser.extension.isAllowedIncognitoAccess((isAllowed) => {
             if (isAllowed) {
                 enableIncognitoCheckbox.checked = true;
                 incognitoStatusDiv.textContent = 'Incognito access is active.';
@@ -1927,7 +1927,7 @@ function checkIncognitoStatusOriginal() {
 
         enableIncognitoCheckbox.addEventListener('change', () => {
             if (enableIncognitoCheckbox.checked) {
-                chrome.extension.isAllowedIncognitoAccess((isAllowed) => {
+                browser.extension.isAllowedIncognitoAccess((isAllowed) => {
                     if (isAllowed) {
                         incognitoStatusDiv.textContent = 'Incognito access is already enabled.';
                         incognitoStatusDiv.className = 'status-message success';
@@ -1936,8 +1936,8 @@ function checkIncognitoStatusOriginal() {
                         incognitoStatusDiv.className = 'status-message warning';
                         
                         // Open extension settings
-                        if (chrome.runtime?.id) {
-                            chrome.tabs.create({ url: 'chrome://extensions/?id=' + chrome.runtime.id });
+                        if (browser.runtime?.id) {
+                            browser.tabs.create({ url: 'about:addons' });
                         }
                     }
                 });
@@ -2037,7 +2037,7 @@ function checkIncognitoStatus() {
         incognitoStatus.innerHTML = '<span class="status-text">Checking incognito permissions...</span>';
     }
     
-    chrome.extension.isAllowedIncognitoAccess((allowed) => {
+    browser.extension.isAllowedIncognitoAccess((allowed) => {
         if (incognitoStatus) {
             if (allowed) {
                 incognitoStatus.className = 'incognito-status enabled';
@@ -2131,9 +2131,9 @@ async function completeSetup() {
     }
     
     try {
-        await chrome.storage.local.set({ 'alHududTermsAccepted': true });
+        await browser.storage.local.set({ 'alHududTermsAccepted': true });
         
-        await chrome.storage.sync.set({
+        await browser.storage.sync.set({
             isEnabled: true,
             quizNeededToDisable: true,
             strictMode: window.selectedProtectionMode === 'strict',
@@ -2161,7 +2161,7 @@ function setupOpenExtensionsButton() {
     const openButton = document.getElementById('openIncognitoSettings');
     if (openButton) {
         openButton.addEventListener('click', () => {
-            chrome.tabs.create({ url: 'chrome://extensions/' });
+            browser.tabs.create({ url: 'about:addons' });
         });
     }
 }

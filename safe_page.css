@@ -192,12 +192,23 @@ p {
     }
     .container {
         padding: 25px 20px;
+        max-width: 95%;
     }
     h1 {
-        font-size: 1.8em;
+        font-size: 1.6em;
     }
-    .cta-button {
-        padding: 12px 25px;
+    p {
+        font-size: 0.9em;
+    }
+    .hadith-dua-section h3 {
+        font-size: 1.1em;
+    }
+    .hadith-dua-text {
+        font-size: 1em;
+    }
+    .cta-button, .secondary-button {
+        width: 100%;
+        padding: 15px;
         font-size: 1em;
     }
 }

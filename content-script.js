@@ -359,11 +359,11 @@ function removeBlurOverlay() {
 // --- Function to check extension status and then apply blur ---
 function checkExtensionStatusAndApplyBlur() {
     // console.info("Content Script: Checking extension status before applying blur..."); // Changed to info
-    if (chrome && chrome.runtime && chrome.runtime.sendMessage) {
-        chrome.runtime.sendMessage({ action: "getExtensionStatus" })
+    if (browser && browser.runtime && browser.runtime.sendMessage) {
+        browser.runtime.sendMessage({ action: "getExtensionStatus" })
             .then(response => {
-                if (chrome.runtime.lastError) {
-                    console.warn("Content Script: Error checking extension status (lastError):", chrome.runtime.lastError.message);
+                if (browser.runtime.lastError) {
+                    console.warn("Content Script: Error checking extension status (lastError):", browser.runtime.lastError.message);
                     removeBlurOverlay(); // Cleanup
                     removeExistingOverlays();
                     return;
@@ -479,16 +479,16 @@ function initiateAnalysis() {
     hasInitiatedAnalysis = true; // Set flag
 
     // Send message to SW to check status BEFORE showing initial blur
-    if (chrome && chrome.runtime && chrome.runtime.sendMessage) {
-        chrome.runtime.sendMessage({ action: "getExtensionStatus" })
+    if (browser && browser.runtime && browser.runtime.sendMessage) {
+        browser.runtime.sendMessage({ action: "getExtensionStatus" })
             .then(response => {
-                if (chrome.runtime.lastError) {
+                if (browser.runtime.lastError) {
                     // Don't show initial blur if SW is not responsive
                     return;
                 }
                 // Only show initial blur if explicitly enabled (default OFF)
-                chrome.storage.sync.get(['initialBlurDisabled'], (settings) => {
-                    if (chrome.runtime.lastError) {
+                browser.storage.sync.get(['initialBlurDisabled'], (settings) => {
+                    if (browser.runtime.lastError) {
                         // Don't show initial blur on error
                         return;
                     }
@@ -594,9 +594,9 @@ function initiateAnalysis() {
 
         // --- Send Content to Service Worker for Analysis ---
         // Send immediately after extraction, even if DOMContentLoaded hasn't fired.
-        // Add check for chrome.runtime availability
-        if (chrome && chrome.runtime && chrome.runtime.sendMessage) {
-            chrome.runtime.sendMessage({
+        // Add check for browser.runtime availability
+        if (browser && browser.runtime && browser.runtime.sendMessage) {
+            browser.runtime.sendMessage({
                 action: "analyzeContent",
                 data: {
                     textContent: limitedTextContent,
@@ -625,7 +625,7 @@ function initiateAnalysis() {
                 }
             });
         } else {
-             console.error("Content Script: chrome.runtime or sendMessage not available for analysis message.");
+             console.error("Content Script: browser.runtime or sendMessage not available for analysis message.");
               // Only show notification for main frame if API not available early
              if (window.self === window.top) {
                  showNotification("Extension communication failed early. Try reloading or check for updates.");
@@ -639,9 +639,9 @@ function initiateAnalysis() {
 
 
 // --- Listen for Actions from Service Worker ---
-chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+browser.runtime.onMessage.addListener((request, sender, sendResponse) => {
     // Log messages only if from the same tab and frame
-    // if (sender.tab && sender.tab.id === chrome.runtime.id) {
+    // if (sender.tab && sender.tab.id === browser.runtime.id) {
     //    if (request.action) console.info(`Content Script: Received action '${request.action}' from service worker. Blur: ${request.blur || false}`); // Changed to info
     // }
 
@@ -808,7 +808,7 @@ window.addEventListener('beforeunload', () => {
 // Listen for messages from the service worker to explicitly remove overlays
 // This is useful if the user disables the extension via the popup/options
 // while a page is active and showing an overlay.
-chrome.runtime.onMessage.addListener((request) => {
+browser.runtime.onMessage.addListener((request) => {
     if (request.action === 'removeOverlays') { // This listener is separate from the main one above.
         // console.info("Content Script: Received removeOverlays action from SW."); // Changed to info
         removeExistingOverlays();
@@ -821,5 +821,5 @@ chrome.runtime.onMessage.addListener((request) => {
 // The service worker can use this to know a new page load is starting
 // and potentially manage state or remove old overlays.
 // console.info("Content Script: Sending 'contentScriptInjected' message to SW."); // Changed to info
-chrome.runtime.sendMessage({ action: "contentScriptInjected", url: window.location.href, isMainFrame: window.self === window.top }).catch(e => console.warn("Error sending injected message:", e));
+browser.runtime.sendMessage({ action: "contentScriptInjected", url: window.location.href, isMainFrame: window.self === window.top }).catch(e => console.warn("Error sending injected message:", e));
 

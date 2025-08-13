@@ -346,14 +346,14 @@ document.addEventListener('DOMContentLoaded', function () {
         // Store quiz score
         const quizRecord = { score: parseFloat(percentage.toFixed(1)), date: new Date().toISOString() };
         try {
-            const data = await chrome.storage.local.get('quizScoresHistory');
+            const data = await browser.storage.local.get('quizScoresHistory');
             let scores = data.quizScoresHistory || [];
             scores.push(quizRecord);
             // Keep only the last 20 records
             if (scores.length > 20) {
                 scores = scores.slice(scores.length - 20);
             }
-            await chrome.storage.local.set({ quizScoresHistory: scores });
+            await browser.storage.local.set({ quizScoresHistory: scores });
             console.log("Quiz score saved:", quizRecord);
         } catch (e) {
             console.error("Error saving quiz score:", e);
@@ -366,7 +366,7 @@ document.addEventListener('DOMContentLoaded', function () {
             resultsMessageDiv.textContent = "Protection will now be disabled. You can re-enable it from the extension popup.";
 
             try {
-                const response = await chrome.runtime.sendMessage({
+                const response = await browser.runtime.sendMessage({
                     action: "setIsEnabled",
                     value: false,
                     quizNeededToDisable: false
