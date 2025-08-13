@@ -1,0 +1,328 @@
+/* --- Global Variables (subset from popup.css for consistency) --- */
+:root {
+    --font-main: 'Roboto', sans-serif;
+    --font-headings: 'Poppins', sans-serif;
+
+    /* Modern Light Theme (used as base for quiz) */
+    --bg-light: #f5f5f5;
+    --text-light: #121212;
+    --text-muted-light: #4b4b4b;
+    --accent-light: #00bcd4; /* Cyan/Teal */
+    --accent-text-light: #ffffff;
+    --card-bg-light: #ffffff;
+    --border-light: #dddddd;
+    --input-bg-light: #ffffff;
+    --input-border-light: #cccccc;
+    --button-secondary-bg-light: #e0e0e0;
+    --button-secondary-text-light: #333333;
+
+    /* Status Colors */
+    --status-success-bg: #4CAF50;
+    --status-error-bg: #F44336;
+    --status-info-bg: #2196F3;
+    --status-text-color: #ffffff;
+
+    --border-radius-small: 4px;
+    --border-radius-medium: 8px;
+    --padding-small: 8px;
+    --padding-medium: 16px;
+    --padding-large: 24px;
+}
+
+body {
+  font-family: var(--font-main);
+  margin: 0;
+  padding: var(--padding-large);
+  background-color: var(--bg-light);
+  color: var(--text-light);
+  line-height: 1.6;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+.container {
+  max-width: 700px;
+  width: 100%; /* Ensure it takes up space on smaller screens */
+  margin: 0 auto;
+  background-color: var(--card-bg-light);
+  padding: var(--padding-large);
+  border-radius: var(--border-radius-medium);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  border: 1px solid var(--border-light);
+  text-align: center;
+}
+
+.icon svg {
+    fill: var(--accent-light);
+    margin-bottom: var(--padding-medium);
+    width: 50px; /* Ensure this is the same as in welcome_page for consistency if desired */
+    height: 50px;
+}
+
+/* Progress Bar Styles */
+.progress-bar-container {
+    width: 100%;
+    background-color: var(--button-secondary-bg-light);
+    border-radius: var(--border-radius-small);
+    margin-bottom: var(--padding-small); /* Space between bar and text below it */
+    border: 1px solid var(--border-light);
+    overflow: hidden; /* Ensures progress bar stays within rounded corners */
+}
+
+#quizProgressBar {
+    height: 15px; /* Slightly thicker bar */
+    width: 0%; /* Initial width */
+    background-color: var(--accent-light);
+    border-radius: var(--border-radius-small); /* Match container if it's not a perfect inner fit */
+    transition: width 0.3s ease-in-out;
+    box-shadow: inset 0 -1px 1px rgba(0,0,0,0.1); /* Subtle inner shadow for depth */
+}
+
+#progressText {
+    font-size: 0.85em;
+    color: var(--text-muted-light);
+    margin-bottom: var(--padding-medium); /* Space before quiz area */
+    font-weight: 500;
+}
+
+
+h1 {
+  font-family: var(--font-headings);
+  color: var(--accent-light);
+  margin-top: 0;
+  margin-bottom: var(--padding-medium);
+  font-weight: 600;
+  font-size: 1.8em; /* Slightly adjusted */
+}
+
+p { /* General paragraph styling if any outside quiz area */
+    font-size: 1em;
+    color: var(--text-light);
+    margin-bottom: var(--padding-medium);
+}
+
+.quiz-area {
+    border: 1px solid var(--border-light);
+    border-radius: var(--border-radius-small);
+    padding: var(--padding-medium);
+    background-color: #ffffff; /* White background for quiz area */
+    margin-bottom: var(--padding-large);
+}
+
+#question-number {
+    font-size: 0.9em;
+    color: var(--text-muted-light);
+    margin-bottom: var(--padding-small);
+    font-weight: 500;
+}
+
+#question-text {
+    font-size: 1.1em;
+    font-weight: 500;
+    color: var(--text-light);
+    margin-bottom: var(--padding-medium);
+    min-height: 40px; /* Ensure space for question */
+}
+
+.options-grid, #options-area { /* Consolidate if they serve the same purpose */
+    display: flex;
+    flex-direction: column;
+    gap: var(--padding-small);
+    margin-bottom: var(--padding-medium);
+    text-align: left;
+}
+
+.option-label {
+    display: flex;
+    align-items: center;
+    padding: var(--padding-medium);
+    border: 1px solid var(--input-border-light);
+    border-radius: var(--border-radius-small);
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    color: var(--text-light);
+    background-color: var(--input-bg-light);
+}
+.option-label:hover:not(.disabled-option) { /* Prevent hover if disabled for feedback */
+    background-color: #f0f0f0;
+    border-color: var(--accent-light);
+}
+.option-label.disabled-option { /* After an answer is processed */
+    cursor: not-allowed;
+    opacity: 0.8;
+}
+.option-label.disabled-option:hover {
+    background-color: var(--input-bg-light); /* No hover effect */
+    border-color: var(--input-border-light);
+}
+
+
+.option-label input[type="radio"] {
+    margin-right: var(--padding-medium); /* More space for radio */
+    cursor: pointer;
+    accent-color: var(--accent-light);
+    width: 20px; /* Slightly larger radio */
+    height: 20px;
+    flex-shrink: 0; /* Prevent shrinking if label text is long */
+}
+.option-label input[type="radio"]:disabled {
+    cursor: not-allowed;
+    accent-color: var(--text-muted-light);
+}
+
+.option-label input[type="radio"]:checked + span {
+    font-weight: 600; /* Slightly bolder for selected */
+    color: var(--accent-light);
+}
+
+/* Immediate Feedback Styles */
+.option-label.correct-answer {
+    background-color: #d4edda; /* Light green */
+    border-color: #c3e6cb;
+    color: #155724; /* Dark green text */
+}
+.option-label.correct-answer input[type="radio"]:checked + span {
+    color: #155724; /* Dark green text for selected correct */
+}
+
+.option-label.incorrect-answer {
+    background-color: #f8d7da; /* Light red */
+    border-color: #f5c6cb;
+    color: #721c24; /* Dark red text */
+}
+.option-label.incorrect-answer input[type="radio"]:checked + span {
+    color: #721c24; /* Dark red text for selected incorrect */
+}
+
+
+/* Buttons */
+#next-button, #submit-button, #cancel-button, #closeQuizButton {
+  display: block;
+  width: 100%;
+  padding: var(--padding-medium);
+  border: 1px solid transparent;
+  border-radius: var(--border-radius-small);
+  cursor: pointer;
+  font-size: 1em; /* Adjusted size */
+  font-weight: 500;
+  transition: background-color 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+  text-align: center;
+  margin-bottom: var(--padding-small);
+}
+#next-button:active, #submit-button:active, #cancel-button:active {
+    transform: scale(0.98);
+}
+
+#next-button, #submit-button { /* Primary buttons */
+  background-color: var(--accent-light);
+  color: var(--accent-text-light);
+}
+#next-button:hover, #submit-button:hover {
+  background-color: #00a8bf; /* Darker accent */
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+#next-button:disabled, #submit-button:disabled {
+    background-color: var(--button-secondary-bg-light);
+    color: #999999; /* Muted text for disabled */
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+
+#cancel-button { /* Secondary button */
+    background-color: var(--button-secondary-bg-light);
+    color: var(--button-secondary-text-light);
+    border: 1px solid var(--border-light);
+    margin-top: var(--padding-medium); /* More space above cancel */
+}
+#cancel-button:hover {
+    background-color: #d5d5d5; /* Darker secondary bg */
+    border-color: #bbbbbb;
+}
+
+/* Status Messages */
+.status-message {
+  margin-top: var(--padding-medium);
+  padding: var(--padding-medium);
+  border-radius: var(--border-radius-small);
+  font-size: 0.95em;
+  text-align: center;
+  font-weight: 500;
+  /* display: none; */ /* JS will handle initial display for some messages */
+  border: 1px solid transparent;
+}
+.status-message:not(.result-status) { /* Only hide non-result messages initially */
+    display: none;
+}
+.status-message.visible { display: block; }
+
+.status-message.success {
+  background-color: var(--status-success-bg);
+  color: var(--status-text-color);
+  border-color: #388E3C; /* Darker shade of success */
+}
+.status-message.error {
+  background-color: var(--status-error-bg);
+  color: var(--status-text-color);
+  border-color: #D32F2F;
+}
+.status-message.info {
+  background-color: var(--status-info-bg);
+  color: var(--status-text-color);
+  border-color: #1976D2;
+}
+
+/* Results Area Styling */
+.results-area {
+    padding: var(--padding-large);
+    border: 1px solid var(--border-light);
+    border-radius: var(--border-radius-medium);
+    background-color: var(--card-bg-light);
+    text-align: center;
+}
+.results-area h2 {
+    font-family: var(--font-headings);
+    color: var(--accent-light);
+    margin-bottom: var(--padding-medium);
+}
+.score-display {
+    font-size: 1.4em;
+    font-weight: 600;
+    margin-bottom: var(--padding-medium);
+}
+.result-status { /* Already uses .status-message, so these are overrides/additions */
+    font-size: 1.1em;
+    margin-bottom: var(--padding-medium);
+    display: block; /* Ensure it's shown when results area is visible */
+}
+.result-status.pass {
+    background-color: var(--status-success-bg);
+    color: var(--status-text-color);
+    border-color: #388E3C;
+}
+.result-status.fail {
+    background-color: var(--status-error-bg);
+    color: var(--status-text-color);
+    border-color: #D32F2F;
+}
+.result-message { /* Class for the final message below status */
+    font-size: 1em;
+    color: var(--text-muted-light);
+    margin-bottom: var(--padding-large);
+}
+#closeQuizButton {
+    /* Uses general .btn-primary styling, specific overrides if needed */
+    margin-top: var(--padding-medium);
+}
+
+
+.branding {
+    text-align: center;
+    margin-top: var(--padding-large);
+    font-size: 0.8em;
+    color: var(--text-muted-light);
+}
+```

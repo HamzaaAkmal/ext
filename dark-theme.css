@@ -1,0 +1,464 @@
+/* Enhanced Dark Theme Implementation */
+
+/* Theme Application Classes */
+.theme-modern-light {
+    --bg: var(--bg-light);
+    --text: var(--text-light);
+    --text-muted: var(--text-muted-light);
+    --accent: var(--accent-light);
+    --accent-hover: var(--accent-light-hover);
+    --accent-active: var(--accent-light-active);
+    --accent-text: var(--accent-text-light);
+    --card-bg: var(--card-bg-light);
+    --border: var(--border-light);
+    --button-secondary-bg: var(--button-secondary-bg-light);
+    --button-secondary-text: var(--button-secondary-text-light);
+    --input-bg: var(--input-bg-light);
+    --input-border: var(--input-border-light);
+    --shadow-color: var(--shadow-color-light);
+    --glass-bg: var(--glass-bg-light);
+    --skeleton-bg: var(--skeleton-bg-light);
+    --loader-primary: var(--loader-primary-light);
+    --loader-bg-overlay: var(--loader-bg-overlay-light);
+    
+    background-color: var(--bg);
+    color: var(--text);
+}
+
+.theme-modern-dark {
+    --bg: var(--bg-dark);
+    --text: var(--text-dark);
+    --text-muted: var(--text-muted-dark);
+    --accent: var(--accent-dark);
+    --accent-hover: var(--accent-dark-hover);
+    --accent-active: var(--accent-dark-active);
+    --accent-text: var(--accent-text-dark);
+    --card-bg: var(--card-bg-dark);
+    --border: var(--border-dark);
+    --button-secondary-bg: var(--button-secondary-bg-dark);
+    --button-secondary-text: var(--button-secondary-text-dark);
+    --input-bg: var(--input-bg-dark);
+    --input-border: var(--input-border-dark);
+    --shadow-color: var(--shadow-color-dark);
+    --glass-bg: var(--glass-bg-dark);
+    --skeleton-bg: var(--skeleton-bg-dark);
+    --loader-primary: var(--loader-primary-dark);
+    --loader-bg-overlay: var(--loader-bg-overlay-dark);
+    
+    background-color: var(--bg);
+    color: var(--text);
+}
+
+/* Enhanced Theme Toggle Button */
+.theme-toggle-button {
+    background: var(--card-bg);
+    border: 2px solid var(--border);
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all var(--transition-medium);
+    font-size: 1.2em;
+    position: relative;
+    overflow: hidden;
+}
+
+.theme-toggle-button:hover {
+    border-color: var(--accent);
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px var(--shadow-color);
+}
+
+.theme-toggle-button:active {
+    transform: scale(0.95);
+}
+
+.theme-toggle-button::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    background: var(--accent);
+    border-radius: 50%;
+    transition: all var(--transition-medium);
+    transform: translate(-50%, -50%);
+    z-index: -1;
+}
+
+.theme-toggle-button:hover::before {
+    width: 100%;
+    height: 100%;
+}
+
+/* Dark theme specific adjustments for components */
+.theme-modern-dark .popup-header {
+    background: var(--card-bg);
+    border-bottom: 1px solid var(--border);
+}
+
+.theme-modern-dark .tab-headers {
+    background: var(--card-bg);
+    border-bottom: 1px solid var(--border);
+}
+
+.theme-modern-dark .tab-button {
+    background: transparent;
+    color: var(--text-muted);
+    border-bottom: 2px solid transparent;
+    transition: all var(--transition-medium);
+}
+
+.theme-modern-dark .tab-button:hover {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.theme-modern-dark .tab-button.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+    background: rgba(0, 188, 212, 0.1);
+}
+
+/* Dark theme form elements */
+.theme-modern-dark input,
+.theme-modern-dark select,
+.theme-modern-dark textarea {
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    color: var(--text);
+    transition: all var(--transition-medium);
+}
+
+.theme-modern-dark input:focus,
+.theme-modern-dark select:focus,
+.theme-modern-dark textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0, 188, 212, 0.1);
+    outline: none;
+}
+
+/* Dark theme buttons */
+.theme-modern-dark .btn-primary {
+    background: var(--accent);
+    color: var(--accent-text);
+    border: none;
+    transition: all var(--transition-medium);
+}
+
+.theme-modern-dark .btn-primary:hover {
+    background: var(--accent-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 188, 212, 0.3);
+}
+
+.theme-modern-dark .btn-secondary {
+    background: var(--button-secondary-bg);
+    color: var(--button-secondary-text);
+    border: 1px solid var(--border);
+    transition: all var(--transition-medium);
+}
+
+.theme-modern-dark .btn-secondary:hover {
+    background: var(--accent);
+    color: var(--accent-text);
+    border-color: var(--accent);
+}
+
+/* Dark theme cards and modules */
+.theme-modern-dark .popup-module {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 8px var(--shadow-color);
+}
+
+/* Dark theme switches and toggles */
+.theme-modern-dark .switch input:checked + .slider {
+    background-color: var(--accent);
+}
+
+.theme-modern-dark .switch input:checked + .slider:before {
+    background-color: white;
+}
+
+.theme-modern-dark .slider {
+    background-color: var(--button-secondary-bg);
+    transition: all var(--transition-medium);
+}
+
+.theme-modern-dark .slider:hover {
+    background-color: var(--border);
+}
+
+/* Dark theme status indicators */
+.theme-modern-dark .status-indicator {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+}
+
+/* Dark theme support banner */
+.theme-modern-dark .support-alert-banner {
+    background: linear-gradient(135deg, var(--card-bg) 0%, rgba(0, 188, 212, 0.1) 100%);
+    border: 1px solid var(--border);
+    color: var(--text);
+}
+
+.theme-modern-dark .banner-support-button {
+    background: var(--accent);
+    color: var(--accent-text);
+}
+
+.theme-modern-dark .banner-support-button:hover {
+    background: var(--accent-hover);
+}
+
+/* Dark theme prayer times */
+.theme-modern-dark .prayer-time-item {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+}
+
+.theme-modern-dark .prayer-time-item.current {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+    color: white;
+}
+
+/* Dark theme analytics specific */
+.theme-modern-dark .analytics-stat-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    transition: all var(--transition-medium);
+}
+
+.theme-modern-dark .analytics-stat-card:hover {
+    border-color: var(--accent);
+    box-shadow: 0 8px 25px var(--shadow-color);
+}
+
+/* Dark theme challenge cards */
+.theme-modern-dark .challenge-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+}
+
+.theme-modern-dark .challenge-card:hover {
+    border-color: var(--accent);
+    box-shadow: 0 8px 25px var(--shadow-color);
+}
+
+.theme-modern-dark .challenge-card.active {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+    color: white;
+}
+
+/* Dark theme badges */
+.theme-modern-dark .badge-item {
+    background: var(--card-bg);
+    border: 2px solid var(--border);
+    color: var(--text);
+}
+
+.theme-modern-dark .badge-item.earned {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+    color: white;
+    border-color: var(--accent);
+}
+
+.theme-modern-dark .badge-item.locked {
+    background: var(--button-secondary-bg);
+    color: var(--text-muted);
+    opacity: 0.6;
+}
+
+/* Dark theme notifications */
+.theme-modern-dark .challenge-notification {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    box-shadow: 0 8px 25px var(--shadow-color);
+}
+
+/* Dark theme scrollbars */
+.theme-modern-dark::-webkit-scrollbar-track {
+    background: var(--bg);
+}
+
+.theme-modern-dark::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 4px;
+}
+
+.theme-modern-dark::-webkit-scrollbar-thumb:hover {
+    background: var(--accent);
+}
+
+/* Dark theme loader */
+.theme-modern-dark .popup-loader-overlay {
+    background: var(--loader-bg-overlay);
+    color: var(--text);
+}
+
+.theme-modern-dark .modern-spinner {
+    border-color: var(--border);
+    border-top-color: var(--accent);
+}
+
+/* Dark theme specific gradients and effects */
+.theme-modern-dark .current-challenge-section {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+}
+
+.theme-modern-dark .week-stat-item {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+}
+
+.theme-modern-dark .protection-effectiveness {
+    background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+}
+
+.theme-modern-dark .challenge-analytics {
+    background: linear-gradient(135deg, #9C27B0 0%, #7B1FA2 100%);
+}
+
+.theme-modern-dark .time-analytics {
+    background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+}
+
+/* Dark theme chart containers */
+.theme-modern-dark .chart-container {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+}
+
+.theme-modern-dark .chart-container:hover {
+    box-shadow: 0 4px 20px var(--shadow-color);
+}
+
+/* Dark theme privacy notice */
+.theme-modern-dark .analytics-privacy-notice {
+    background: var(--button-secondary-bg);
+    color: var(--button-secondary-text);
+    border: 1px solid var(--border);
+}
+
+/* Smooth theme transition animations */
+* {
+    transition: background-color var(--transition-medium), 
+                color var(--transition-medium), 
+                border-color var(--transition-medium),
+                box-shadow var(--transition-medium);
+}
+
+/* Theme toggle animation */
+.theme-transition {
+    transition: all var(--transition-slow) ease-in-out;
+}
+
+/* Dark theme specific Islamic elements */
+.theme-modern-dark .islamic-pattern {
+    background: linear-gradient(45deg, 
+        transparent 25%, 
+        rgba(0, 188, 212, 0.1) 25%, 
+        rgba(0, 188, 212, 0.1) 50%, 
+        transparent 50%, 
+        transparent 75%, 
+        rgba(0, 188, 212, 0.1) 75%);
+    background-size: 20px 20px;
+}
+
+/* Enhanced focus states for dark theme */
+.theme-modern-dark *:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* Dark theme selection colors */
+.theme-modern-dark ::selection {
+    background: var(--accent);
+    color: white;
+}
+
+/* Dark theme placeholder text */
+.theme-modern-dark ::placeholder {
+    color: var(--text-muted);
+    opacity: 0.7;
+}
+
+/* Dark theme disabled states */
+.theme-modern-dark *:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Dark theme hover effects for interactive elements */
+.theme-modern-dark .interactive:hover {
+    background: rgba(255, 255, 255, 0.05);
+    transform: translateY(-1px);
+}
+
+/* Dark theme glow effects */
+.theme-modern-dark .glow-effect {
+    box-shadow: 0 0 20px rgba(0, 188, 212, 0.3);
+}
+
+/* Dark theme text shadows for better readability */
+.theme-modern-dark .text-shadow {
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+/* Dark theme backdrop blur effects */
+.theme-modern-dark .backdrop-blur {
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    background: rgba(30, 30, 30, 0.8);
+}
+
+/* Dark theme responsive adjustments */
+@media (max-width: 480px) {
+    .theme-modern-dark .popup-container {
+        background: var(--bg);
+    }
+    
+    .theme-modern-dark .tab-headers {
+        background: var(--card-bg);
+    }
+}
+
+/* Dark theme print styles */
+@media print {
+    .theme-modern-dark {
+        background: white !important;
+        color: black !important;
+    }
+    
+    .theme-modern-dark * {
+        background: transparent !important;
+        color: black !important;
+        box-shadow: none !important;
+    }
+}
+
+/* Dark theme high contrast mode support */
+@media (prefers-contrast: high) {
+    .theme-modern-dark {
+        --border: #666666;
+        --text: #ffffff;
+        --text-muted: #cccccc;
+    }
+}
+
+/* Dark theme reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+    .theme-modern-dark * {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+

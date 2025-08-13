@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Al-Hudud</title>
+
+  <link rel="stylesheet" href="popup.css">
+  <link rel="stylesheet" href="challenge-styles.css">
+  <link rel="stylesheet" href="dark-theme.css">
+  <link rel="stylesheet" href="modern-islamic-ui.css">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body class="theme-modern-light">
+  <div id="popupLoader" class="popup-loader-overlay">
+      <div class="modern-spinner"></div>
+      <p id="loaderText">Loading...</p>
+  </div>
+  <div class="popup-container" style="display: none;">
+    <header class="popup-header">
+      <div class="popup-header-row">
+          <div class="header-logo-container">
+              <img src="assets/icon128.png" alt="Al-Hudud Companion Logo" id="headerLogoImage" />
+
+          </div>
+          <div class="header-controls">
+              <div class="language-selector">
+                  <select id="languageSelect" class="language-select">
+                      <option value="en">English 🇬🇧</option>
+                      <option value="ar">العربية 🇸🇦</option>
+                      <option value="ur">اردو 🇵🇰</option>
+                  </select>
+              </div>
+              <div class="theme-selector">
+                  <button class="theme-toggle-button" id="themeToggleButton" aria-label="Change Theme">
+                      🎨
+                  </button>
+                  <span id="currentThemeName" class="current-theme-name">Light</span>
+              </div>
+          </div>
+      </div>
+    </header>
+
+    <!-- Tab Headers -->
+    <div class="tab-headers" id="mainTabHeaders">
+        <button class="tab-button active" data-tab="dashboard" id="dashboardTabBtn">Dashboard</button>
+        <button class="tab-button" data-tab="challenges" id="challengesTabBtn">Challenges</button>
+        <button class="tab-button" data-tab="settings" id="settingsTabBtn">Settings</button>
+        <button class="tab-button" data-tab="status" id="statusTabBtn">Service Status</button>
+        <button class="tab-button" data-tab="report-issue" id="reportIssueTabBtn">Report Issue</button>
+        <button class="tab-button" data-tab="support" id="supportTabBtn">Support</button>
+        <button class="tab-button" data-tab="about" id="aboutTabBtn">About</button>
+        <button class="tab-button" data-tab="help-faq" id="helpFaqTabBtn">
+            Guide
+
+             <span class="tab-badge badge-purple">New</span>
+        </button>
+    </div>
+
+    <!-- Welcome Tab Headers (shown when terms not accepted) -->
+    <div class="tab-headers" id="welcomeTabHeaders" style="display: none;">
+        <button class="tab-button active" data-tab="welcome-setup" id="welcomeSetupTabBtn">Setup</button>
+        <button class="tab-button" data-tab="welcome-terms" id="welcomeTermsTabBtn">Terms</button>
+    </div>
+
+    <!-- Tab Content Containers -->
+    <div id="dashboard-tab-content" class="tab-content active">
+            <div id="supportAlertBanner" class="support-alert-banner">
+                <span class="banner-icon">🤲</span>
+                <span class="banner-text" id="bannerText">Help us keep this free Islamic extension running! Your support covers our server costs and helps us serve the Muslim community worldwide.</span>
+                <button id="bannerSupportNowButton" class="banner-support-button">Support Our Mission</button>
+                <button id="minimizeSupportBannerButton" class="banner-minimize-button banner-action-button">×</button>
+                <button id="expandSupportBannerButton" class="banner-expand-button banner-action-button" style="display:none;">➕</button>
+            </div>
+
+             <!-- Daily Reminder Module (Hadith/Dua) -->
+            <div class="popup-module reminder-module">
+                <h2 id="insightReminderTitle">Insight & Reminder</h2>
+                <div id="hadith-dua-popup-content">
+                    <p class="loading-message" id="reminderLoadingText">Loading a reminder...</p>
+                </div>
+                <button id="refreshReminderBtn" class="btn-secondary">Refresh Reminder</button>
+            </div>
+
+         <!-- Protection Status & Toggle Module -->
+        <div class="popup-module status-module">
+          <h2 id="protectionStatusTitle">Protection Status</h2>
+          <div class="status-toggle-area">
+             <span id="protectionStatusText" class="status-label">Loading...</span>
+             <label class="switch">
+               <input type="checkbox" id="enableDisableToggle">
+               <span class="slider round"></span>
+             </label>
+           </div>
+          <p class="info-text small" id="protectionToggleInfo">
+              Toggle Al-Hudud Companion protection on or off.
+          </p>
+          <p class="info-text small important" id="protectionToggleWarning">
+              Turning protection OFF requires passing a commitment quiz.
+          </p>
+        </div>
+
+        <!-- Analytics Module -->
+         <div class="popup-module analytics-module">
+             <h2 id="progressTitle">Your Progress</h2>
+             <div class="analytics-grid-popup">
+                 <div class="analytics-item-popup streak-item">
+                     <strong id="currentStreakLabel">Current Streak</strong>
+                     <span id="streakCountPopup" class="streak-count-prominent">--</span>
+                     <div class="emoji">🔥</div>
+                     <p class="info-text small streak-message" id="streakMessage">Keep the flame alive! Every day counts.</p>
+                 </div>
+                 <div class="analytics-item-popup">
+                     <strong id="todaysBlocksLabel">Today's Blocks</strong>
+                     <span id="blockedCountTodayPopup">--</span>
+                     <div class="emoji">🚫</div>
+                 </div>
+             </div>
+             <p class="info-text small analytics-info-text" id="analyticsInfoText">
+                 Aim for zero blocks to protect and grow your streak!
+             </p>
+         </div>
+    </div>
+
+    <!-- Challenges Tab Content -->
+    <div id="challenges-tab-content" class="tab-content">
+        <div class="popup-module challenges-module">
+            <h2 id="challengesTitle">Islamic Challenges</h2>
+            
+            <!-- Current Challenge Section -->
+            <div id="current-challenge-section" class="current-challenge-section">
+                <h3 id="currentChallengeHeader">Current Challenge</h3>
+                <div class="challenge-card">
+                    <h4 id="currentChallengeTitle">Loading challenge...</h4>
+                    <p id="currentChallengeDescription" class="challenge-description">Challenge description will appear here.</p>
+
+                    <div class="challenge-progress-container">
+                        <div class="progress-bar-container">
+                            <div id="currentChallengeProgressBar" class="progress-bar"></div>
+                        </div>
+                        <span id="currentChallengeProgressText" class="progress-text">0/7 days</span>
+                    </div>
+
+                    <div class="challenge-actions">
+                        <label class="challenge-checkbox-container">
+                            <input type="checkbox" id="markChallengeComplete" class="challenge-checkbox">
+                            <span class="checkmark"></span>
+                            <span id="markCompleteText">Mark today as complete</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Available Challenges Section -->
+            <div class="available-challenges-section">
+                <h3 id="availableChallengesHeader">Available Challenges</h3>
+                <div id="challengesList" class="challenges-list">
+                    <!-- Challenges will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Challenge Statistics -->
+            <div class="challenge-stats-section">
+                <h3 id="challengeStatsHeader">Your Progress</h3>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <span class="stat-number" id="totalCompletedChallenges">0</span>
+                        <span class="stat-label" id="totalCompletedLabel">Total Completed</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="currentStreak">0</span>
+                        <span class="stat-label" id="currentStreakLabel">Current Streak</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="challengePoints">0</span>
+                        <span class="stat-label" id="challengePointsLabel">Challenge Points</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Badges Section -->
+            <div class="badges-section">
+                <h3 id="badgesHeader">Achievement Badges</h3>
+                <div id="badgesGrid" class="badges-grid-main">
+                    <!-- Badges will be populated by JavaScript -->
+                </div>
+                <p class="info-text small" id="badgesInfo">
+                    Earn badges by completing challenges, maintaining streaks, and staying protected. Each badge represents a milestone in your spiritual journey.
+                </p>
+            </div>
+        </div>
+    </div>
+
+     <!-- Settings Tab Content -->
+     <div id="settings-tab-content" class="tab-content">
+         <div class="popup-module settings-module">
+              <h2 id="generalSettingsTitle">General Settings</h2>
+
+               <div class="form-group toggle-group">
+                <label for="enableBlurPopup" class="toggle-label" id="enableBlurLabel">Enable Blur on Detection:</label>
+                 <label class="switch">
+                    <input type="checkbox" id="enableBlurPopup">
+                    <span class="slider round"></span>
+                </label>
+                <small class="info-text small" id="blurSettingInfo">Apply a blur effect when potentially inappropriate content is detected (on pages you remain on).</small>
+              </div>
+
+               <div class="form-group toggle-group">
+                <label for="strictModePopup" class="toggle-label" id="strictModeLabel">Strict Blocking Mode:</label>
+                 <label class="switch">
+                    <input type="checkbox" id="strictModePopup">
+                    <span class="slider round"></span>
+                </label>
+                <small class="info-text small" id="strictModeInfo">In Strict Mode, potentially inappropriate or haram content will be <strong>immediately blocked by redirecting the tab</strong>, with no option to proceed.</small>
+              </div>
+
+              <div class="form-group toggle-group">
+                <label for="disableInitialPageBlurToggle" class="toggle-label" id="disableInitialPageBlurLabel">Disable Initial Page Scan Effect:</label>
+                <label class="switch">
+                  <input type="checkbox" id="disableInitialPageBlurToggle">
+                  <span class="slider round"></span>
+                </label>
+                <small class="info-text small" id="disableInitialPageBlurInfo">Turn off the brief visual effect shown when a page first loads and is scanned.</small>
+              </div>
+
+              <div class="form-group">
+                <label for="incognitoReminderPopup" id="incognitoModeLabel">Incognito Mode:</label>
+                 <p class="info-text small" id="incognitoModeInfo">
+                    To protect you in Incognito/Private mode, you <strong>must</strong> manually enable the extension in your browser's extension settings page.
+                 </p>
+                 <button id="openIncognitoSettingsPopup" class="btn-secondary full-width-button">Open Extension Settings</button>
+              </div>
+            </div>
+            <button id="saveSettingsPopup" class="btn-primary full-width-button">Save Settings</button>
+     </div>
+
+
+    <div id="status-tab-content" class="tab-content">
+        <!-- Service Status Module -->
+        <div class="popup-module service-status-module">
+             <h2 id="serviceStatusTitle">API Service Status</h2>
+             <div id="serviceStatus" class="status-indicator checking">
+                 <span class="status-icon">🔄</span>
+                 <span class="status-text">Checking service status...</span>
+             </div>
+             <p class="info-text small" id="serviceStatusInfo">
+                 Monitors connectivity to the Al-Hudud content filtering API
+             </p>
+         </div>
+    </div>
+
+     <div id="support-tab-content" class="tab-content">
+        <!-- Static Banner for Support Tab -->
+        <div id="supportTabBanner" class="support-alert-banner static-banner">
+            <span class="banner-icon">🤲</span>
+            <span class="banner-text" id="supportTabBannerText">Your support helps us maintain this free Islamic extension for the entire Muslim community. Join our mission to promote halal digital experiences - By Muslims, for Muslims!</span>
+        </div>
+
+         <!-- Support Section Module -->
+        <div class="popup-module support-module">
+            <h2 id="supportTitle">Support Al-Hudud Companion</h2>
+             <p class="info-text support-text" id="supportText">
+                 Al-Hudud Companion is a **free, non-profit, open-source** project built by students. We rely on community support to cover hosting, development costs, and continuous improvements. Every contribution helps us keep this tool powerful and accessible for everyone seeking digital protection.
+             </p>
+
+             <div class="donation-options">
+                 <!-- Crypto Donation (TRC20) -->
+                 <div class="donation-card">
+                      <h3 id="contributeCryptoTitle">Contribute via Crypto (TRC20)</h3>
+                      <p class="info-text small" id="cryptoInfo">Send USDT (TRC20) or Tron (TRX) to the address below.</p>
+                      <div class="crypto-address-box">
+                          <span id="trc20Address">TTsVtC1RszsYMTebrHaV5r8BJF5okSkgLz</span>
+                          <button class="copy-button" data-copy-target="#trc20Address" id="copyAddressBtn">Copy</button>
+                      </div>
+                      <div class="qr-code-area">
+                           <img src="assets/trc20.jpg" alt="TRC20 QR Code" id="trc20QrCode">
+                           <p class="info-text small" id="scanQrText">Scan this QR code to send funds.</p>
+                      </div>
+                      <p class="info-text small important" id="cryptoWarning">
+                           IMPORTANT: Please double-check the address before sending. Funds sent to the wrong address or network cannot be recovered.
+                      </p>
+                 </div>
+
+                    <!-- New Direct Donation Card -->
+                    <div class="donation-card">
+                        <h3 id="supportDirectlyTitle">Support Directly</h3>
+                        <p class="info-text small" id="supportDirectlyInfo">You can support our project directly to help us cover costs and continue development.</p>
+                        <a href="https://alhudud.xyz/support" target="_blank" class="btn-primary support-button full-width-button" id="donateNowBtn">Donate Now</a>
+                        <p class="info-text small important" style="margin-top:10px;" id="appreciationText">Your contribution is highly appreciated!</p>
+                    </div>
+             </div>
+        </div>
+    </div>
+
+    <div id="statusMessage" class="status-message" aria-live="polite"></div>
+
+    <!-- Protection Confirmation Modal -->
+    <div id="termsModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <h2 id="termsModalTitle">Enable Protection</h2>
+            <div id="termsModalText" class="modal-text-content">
+                <div class="warning-icon" style="text-align: center; margin-bottom: 20px;">
+                    <span style="font-size: 3rem;">⚠️</span>
+                </div>
+                
+                <p><strong>Important Commitment Notice</strong></p>
+                <p>By enabling Al-Hudud Companion protection, you are making a commitment to maintain your digital well-being.</p>
+                
+                <div style="background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 8px; padding: 15px; margin: 15px 0;">
+                    <p><strong>⚡ Key Requirement:</strong></p>
+                    <p>Once protection is enabled, you will need to <strong>pass a 50-question Islamic knowledge quiz</strong> to disable it again. This ensures your decision to turn off protection is made with proper consideration and commitment.</p>
+                </div>
+                
+                <p><strong>What this means:</strong></p>
+                <ul style="text-align: left; margin: 15px 0;">
+                    <li>✅ Protection will actively filter inappropriate content</li>
+                    <li>✅ Your browsing will be monitored for harmful material</li>
+                    <li>⚠️ Disabling requires completing 50 MCQs with 80% score (40/50 correct)</li>
+                    <li>⚠️ Quiz questions cover Islamic knowledge and values</li>
+                    <li>⚠️ You must demonstrate strong Islamic knowledge to disable protection</li>
+                </ul>
+                
+                <p style="margin-top: 20px;"><strong>Are you ready to make this commitment?</strong></p>
+            </div>
+            <div class="modal-actions">
+                <button id="termsDenyButton" class="btn-secondary">Reject</button>
+                <button id="termsAcceptButton" class="btn-primary">Allow & Enable</button>
+            </div>
+        </div>
+    </div>
+    <!-- End Protection Confirmation Modal -->
+
+  </div>
+
+  <div id="about-tab-content" class="tab-content">
+      <div class="popup-module about-module">
+          <h2 id="aboutTitle">About Al-Hudud</h2>
+          <div class="about-section">
+              <p><strong id="extensionNameLabel">Extension Name:</strong> <span id="aboutExtensionName">Loading...</span></p>
+              <p><strong id="versionLabel">Version:</strong> <span id="aboutExtensionVersion">Loading...</span></p>
+              <p><strong id="descriptionLabel">Description:</strong></p>
+              <p id="aboutExtensionDescription" class="info-text small">Loading...</p>
+          </div>
+
+          <div class="about-section upcoming-features">
+              <h3 id="changeLogsTitle">Change Logs</h3>
+              <ul class="change-log-list">
+                  <li>
+                      <strong>v1.3 (Current)</strong>
+                      <ul>
+                          <li>Streak maintenance system improved</li>
+                          <li>Initial page blur effect is now OFF by default</li>
+                          <li>Fixed undefined toast message</li>
+                          <li>Enhanced error handling and user experience</li>
+                          <li>New badges added to extension tab</li>
+                          <li>Theme enhancements and bug fixes</li>
+                          <li>Badge for completing all fixes</li>
+                      </ul>
+                  </li>
+                  <li>
+                      <strong>v1.2</strong>
+                      <ul>
+                          <li>Welcome page incognito support</li>
+                          <li>Blur effect issue fixed</li>
+                          <li>Streak maintenance system improved</li>
+                      </ul>
+                  </li>
+                  <li>
+                      <strong>v1.1</strong>
+                      <ul>
+                          <li>Welcome page now appears inside About tab</li>
+                          <li>Enhanced team section</li>
+                          <li>Changed fonts for Arabic and Urdu languages</li>
+                          <li>Minor bug fixes</li>
+                      </ul>
+                  </li>
+              </ul>
+              <p class="info-text small" id="changeLogsInfo">Your feedback and suggestions for fixes and changes are always welcome!</p>
+          </div>
+
+          <div class="about-section credits">
+              <h3 id="creditsTitle">Credits</h3>
+              <p id="creditsText">Al-Hudud- By Muslims, for Muslims. Powered by Downlabs.</p>
+          </div>
+      </div>
+  </div>
+
+    <div id="report-issue-tab-content" class="tab-content">
+        <div class="popup-module report-issue-module">
+            <h2 id="reportIssueTitle">Report an Issue</h2>
+            <p class="info-text small" id="reportIssueInfo">Experiencing a problem or have a suggestion? Let us know.</p>
+            <form id="reportIssueForm">
+                <div class="form-group">
+                    <label for="issueName" id="issueNameLabel">Name (Optional):</label>
+                    <input type="text" id="issueName" name="issueName">
+                </div>
+                <div class="form-group">
+                    <label for="issueEmail" id="issueEmailLabel">Your Email:</label>
+                    <input type="email" id="issueEmail" name="issueEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="issueWebsite" id="issueWebsiteLabel">Website URL (Related to issue):</label>
+                    <input type="url" id="issueWebsite" name="issueWebsite" placeholder="https://example.com">
+                </div>
+                <div class="form-group">
+                    <label for="issueDescription" id="issueDescriptionLabel">Description of Issue:</label>
+                    <textarea id="issueDescription" name="issueDescription" rows="4" required></textarea>
+                </div>
+                <button type="submit" id="submitIssueButton" class="btn-primary full-width-button">Submit Report</button>
+            </form>
+            <div id="reportStatusMessage" class="status-message" aria-live="polite" style="margin-top: 10px;"></div>
+        </div>
+    </div>
+
+    <!-- Help & FAQ Tab Content -->
+    <div id="help-faq-tab-content" class="tab-content">
+        <div class="popup-module help-faq-module">
+            <div class="help-header">
+                <h2 id="helpFaqTitle">Help & FAQ</h2>
+                <div class="help-badge">
+                    <span class="badge-icon">💡</span>
+                    <span class="badge-text">Quick Solutions</span>
+                </div>
+            </div>
+
+            <!-- Common Issues Section -->
+            <div class="faq-section">
+                <h3 id="commonIssuesTitle">Common Issues & Solutions</h3>
+                
+                <!-- Blur Mode Issue -->
+                <div class="faq-item">
+                    <div class="faq-question" id="blurIssueQuestion">
+                        <span class="faq-icon">🔧</span>
+                        <h4>Getting rid of initial page blur effect?</h4>
+                        <span class="expand-icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        <p id="blurIssueSolution">
+                            Go to <strong>Settings</strong> tab and find the third toggle: 
+                            <strong>"Disable Initial Page Scan Effect"</strong>. 
+                            Turn this ON to remove the brief visual effect when pages first load.
+                        </p>
+                        <div class="solution-steps">
+                            <span class="step">1. Click Settings tab</span>
+                            <span class="step">2. Find "Disable Initial Page Scan Effect"</span>
+                            <span class="step">3. Toggle it ON</span>
+                            <span class="step">4. Save Settings</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sites Blocked Issue -->
+                <div class="faq-item">
+                    <div class="faq-question" id="sitesBlockedQuestion">
+                        <span class="faq-icon">🚫</span>
+                        <h4>Right sites are blocked incorrectly?</h4>
+                        <span class="expand-icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        <p id="sitesBlockedSolution">
+                            If legitimate sites are being blocked incorrectly, please report them to us:
+                        </p>
+                        <div class="solution-steps">
+                            <span class="step">1. Go to "Report Issue" tab</span>
+                            <span class="step">2. Include the website URL</span>
+                            <span class="step">3. Describe the issue</span>
+                            <span class="step">4. We'll resolve it in less than 12 hours!</span>
+                        </div>
+                        <button class="quick-action-btn" data-action="open-report-issue">
+                            Report Issue Now
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Protection Quiz Issue -->
+                <div class="faq-item">
+                    <div class="faq-question" id="protectionQuizQuestion">
+                        <span class="faq-icon">📝</span>
+                        <h4>Protection not turning off due to quiz?</h4>
+                        <span class="expand-icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        <p id="protectionQuizSolution">
+                            This is by design for your protection! To disable Al-Hudud protection, 
+                            you need to demonstrate Islamic knowledge by completing our 50-question quiz.
+                        </p>
+                        <div class="quiz-info">
+                            <div class="quiz-requirement">
+                                <strong>Quiz Requirements:</strong>
+                                <ul>
+                                    <li>50 Islamic knowledge questions</li>
+                                    <li>Must score 80% (40/50 correct)</li>
+                                    <li>Ensures thoughtful decision-making</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <p class="help-note">
+                            If you're having technical issues with the quiz, please use the Report Issue tab.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- How to Use Section -->
+            <div class="faq-section">
+                <h3 id="howToUseTitle">How to Use Al-Hudud</h3>
+                
+                <div class="usage-guide">
+                    <div class="usage-step">
+                        <div class="usage-icon">🛡️</div>
+                        <div class="usage-content">
+                            <h4>Protection Status</h4>
+                            <p>Monitor your protection status on the Dashboard. Keep it enabled for continuous protection.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="usage-step">
+                        <div class="usage-icon">📊</div>
+                        <div class="usage-content">
+                            <h4>Track Progress</h4>
+                            <p>View your protection streak and daily blocked content to stay motivated.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="usage-step">
+                        <div class="usage-icon">🏆</div>
+                        <div class="usage-content">
+                            <h4>Complete Challenges</h4>
+                            <p>Participate in Islamic challenges to strengthen your spiritual journey.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="usage-step">
+                        <div class="usage-icon">⚙️</div>
+                        <div class="usage-content">
+                            <h4>Customize Settings</h4>
+                            <p>Adjust blur effects, strict mode, and other preferences in Settings.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Support Message -->
+            <div class="help-support-section">
+                <div class="support-message">
+                    <div class="support-header">
+                        <span class="support-emoji">🌟</span>
+                        <h3>Happy Halal Browsing!</h3>
+                    </div>
+                    <p id="supportMessage">
+                        Any other issues or want to add something new? 
+                        Tell us through the <strong>Report Issue</strong> tab section.
+                    </p>
+                    <div class="contact-actions">
+                        <button class="contact-btn" data-action="open-report-issue">
+                            <span class="btn-icon">📝</span>
+                            Report Issue
+                        </button>
+                        <button class="contact-btn" data-action="open-support">
+                            <span class="btn-icon">🤲</span>
+                            Support Us
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="help-footer">
+                    <p class="brand-message">
+                        <strong>Al-Hudud</strong> - By Muslims, for Muslims<br>
+                        <span class="powered-by">Powered by DownLabs</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Welcome Setup Tab Content -->
+    <div id="welcome-setup-tab-content" class="tab-content" style="display: none;">
+        <div class="welcome-setup-container">
+            <header class="welcome-header">
+                <div class="welcome-logo">
+                    <img src="assets/icon128.png" alt="Al-Hudud Logo" class="logo-image">
+                </div>
+                <h1 id="welcomeTitle">Welcome to Al-Hudud</h1>
+                <p id="welcomeSubtitle">World’s First Islamic Browser Extension to Block Harmful & Un-Islamic Content — Ideal for Parents, Children, and Adults. Ensure a Safe Internet Experience with AI-Powered Anti-Lust Protection Aligned with Islamic Values</p>
+                <div class="welcome-version">v1.1 - Islamic Web Protection</div>
+            </header>
+
+            <div class="welcome-quote">
+                <div class="quote-icon">📿</div>
+                <p>"وَقُل لِّلْمُؤْمِنِينَ يَغُضُّوا مِنْ أَبْصَارِهِمْ"</p>
+                <p class="quote-translation">"And tell the believing men to lower their gaze"</p>
+                <p class="quote-reference">- Quran 24:30</p>
+            </div>
+
+            <!-- Setup Steps -->
+            <div class="setup-steps">
+                <!-- Step 1: Language Selection -->
+                <div class="setup-step active" id="step-language">
+                    <div class="step-header">
+                        <div class="step-number">1</div>
+                        <h3>Choose Your Language</h3>
+                    </div>
+                    <div class="step-content">
+                        <div class="language-grid">
+                            <button class="language-option active" data-lang="en">
+                                <span class="lang-flag">🇬🇧</span>
+                                <span class="lang-name">English</span>
+                            </button>
+                            <button class="language-option" data-lang="ar">
+                                <span class="lang-flag">🇸🇦</span>
+                                <span class="lang-name">العربية</span>
+                            </button>
+                            <button class="language-option" data-lang="ur">
+                                <span class="lang-flag">🇵🇰</span>
+                                <span class="lang-name">اردو</span>
+                            </button>
+                        </div>
+                        <button class="step-continue" data-next-step="step-incognito">Continue</button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Incognito Permission -->
+                <div class="setup-step" id="step-incognito">
+                    <div class="step-header">
+                        <div class="step-number">2</div>
+                        <h3>Allow in Incognito Mode</h3>
+                    </div>
+                    <div class="step-content">
+                        <div class="step-description">
+                            <p>For complete protection, please allow this extension in incognito/private browsing mode.</p>
+                        </div>
+                        <div class="incognito-guide">
+                            <div class="guide-steps">
+                                <div class="guide-step">
+                                    <div class="guide-step-icon">🔧</div>
+                                    <p>Click the extensions menu in your browser</p>
+                                </div>
+                                <div class="guide-step">
+                                    <div class="guide-step-icon">⚙️</div>
+                                    <p>Select "Manage Extensions"</p>
+                                </div>
+                                <div class="guide-step">
+                                    <div class="guide-step-icon">🔍</div>
+                                    <p>Find "Al-Hudud Companion"</p>
+                                </div>
+                                <div class="guide-step">
+                                    <div class="guide-step-icon">✅</div>
+                                    <p>Enable "Allow in Incognito"</p>
+                                </div>
+                            </div>
+                            <button class="open-extensions-btn" id="openIncognitoSettings">Open Extension Settings</button>
+                        </div>
+                        <div class="incognito-status" id="incognitoStatus">
+                            <span class="status-text">Checking incognito permissions...</span>
+                        </div>
+                        <div class="step-actions">
+                            <button class="step-skip" data-next-step="step-protection">Skip This Step</button>
+                            <button class="step-continue" data-next-step="step-protection" disabled id="incognitoContinue">Continue</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3: Protection Mode -->
+                <div class="setup-step" id="step-protection">
+                    <div class="step-header">
+                        <div class="step-number">3</div>
+                        <h3>Protection Settings</h3>
+                    </div>
+                    <div class="step-content">
+                        <div class="protection-options">
+                            <div class="protection-option">
+                                <div class="option-header">
+                                    <div class="option-icon">🛡️</div>
+                                    <div class="option-info">
+                                        <h4>Standard Protection</h4>
+                                        <p>Shows warnings before potentially inappropriate content</p>
+                                    </div>
+                                    <label class="radio-container">
+                                        <input type="radio" name="protectionMode" value="standard" checked>
+                                        <span class="radio-checkmark"></span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="protection-option">
+                                <div class="option-header">
+                                    <div class="option-icon">🔒</div>
+                                    <div class="option-info">
+                                        <h4>Strict Protection</h4>
+                                        <p>Immediately blocks and redirects inappropriate content</p>
+                                    </div>
+                                    <label class="radio-container">
+                                        <input type="radio" name="protectionMode" value="strict">
+                                        <span class="radio-checkmark"></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="step-continue" data-next-step="step-terms">Continue</button>
+                    </div>
+                </div>
+
+                <!-- Step 4: Terms Agreement -->
+                <div class="setup-step" id="step-terms">
+                    <div class="step-header">
+                        <div class="step-number">4</div>
+                        <h3>Terms & Conditions</h3>
+                    </div>
+                    <div class="step-content">
+                        <div class="terms-preview">
+                            <h4>Key Points:</h4>
+                            <ul class="terms-list">
+                                <li>This extension helps maintain Islamic values while browsing</li>
+                                <li>Content filtering is based on Islamic guidelines</li>
+                                <li>No personal data is collected or stored</li>
+                                <li>You can disable protection at any time</li>
+                                <li>This is a free service for the Muslim community</li>
+                            </ul>
+                            <button class="view-full-terms" id="viewFullTermsBtn">View Full Terms</button>
+                        </div>
+                        <div class="terms-agreement">
+                            <label class="checkbox-container">
+                                <input type="checkbox" id="agreeTerms">
+                                <span class="checkbox-checkmark"></span>
+                                <span class="checkbox-label">I have read and agree to the Terms and Conditions</span>
+                            </label>
+                        </div>
+                        <div class="final-actions">
+                            <button class="btn-disagree" id="disagreeBtn">I Disagree</button>
+                            <button class="btn-primary" id="completeSetup" disabled>Complete Setup</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Setup Complete -->
+                <div class="setup-step" id="step-complete" style="display: none;">
+                    <div class="step-content">
+                        <div class="completion-animation">
+                            <div class="success-icon">✅</div>
+                            <h3>Setup Complete!</h3>
+                            <p>Al-Hudud is now protecting your browsing experience.</p>
+                            <div class="completion-message">
+                                <p>May Allah (SWT) bless your efforts to maintain a Halal and protected online experience.</p>
+                                <p class="arabic-blessing">بارك الله فيك</p>
+                            </div>
+                            <button class="btn-primary" id="finishSetupBtn">Start Using Al-Hudud</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Welcome Terms Tab Content -->
+    <div id="welcome-terms-tab-content" class="tab-content" style="display: none;">
+        <div class="terms-container">
+            <h2 id="termsTitle">Terms and Conditions</h2>
+            <div class="terms-content">
+                <p id="termsIntro">Welcome to Al-Hudud, a browser extension designed to help you maintain a more mindful and focused online experience. By using this extension, you agree to the following terms:</p>
+                
+                <ol class="terms-list">
+                    <li>
+                        <strong id="purposeTitle">Purpose:</strong> 
+                        <span id="purposeText">Al-Hudud Companion is designed to help filter and block potentially inappropriate content based on Islamic values and general ethical standards.</span>
+                    </li>
+                    
+                    <li>
+                        <strong id="privacyTitle">Privacy & Data Collection:</strong>
+                        <span id="privacyIntro">We are committed to transparency about data handling:</span>
+                        <ul>
+                            <li><strong id="localProcessingTitle">Local Processing:</strong> <span id="localProcessingText">Basic content filtering happens on your device</span></li>
+                            <li><strong id="externalAnalysisTitle">External Analysis:</strong> <span id="externalAnalysisText">Advanced filtering sends webpage content to our secure API (api.alhudud.xyz) for analysis</span></li>
+                            <li><strong id="dataSentTitle">Data Sent:</strong> <span id="dataSentText">Text content, image URLs, and page URLs (processed immediately and discarded)</span></li>
+                            <li><strong id="noStorageTitle">No Storage:</strong> <span id="noStorageText">We do not store or log your browsing data long-term</span></li>
+                            <li><strong id="localSettingsTitle">Local Settings:</strong> <span id="localSettingsText">Your preferences are stored locally using Chrome's secure storage</span></li>
+                            <li><strong id="usageStatsTitle">Usage Stats:</strong> <span id="usageStatsText">Protection streaks and block counts stored locally only</span></li>
+                        </ul>
+                    </li>
+                    
+                    <li>
+                        <strong id="commitmentTitle">Protection Commitment:</strong> 
+                        <span id="commitmentText">To maintain the integrity of your digital protection, turning off Al-Hudud Companion's protection status requires completing 50 Islamic commitment quiz questions. This ensures that disabling protection is a thoughtful decision made with proper Islamic knowledge and commitment.</span>
+                    </li>
+                    
+                    <li>
+                        <strong id="guaranteeTitle">No Guarantee:</strong> 
+                        <span id="guaranteeText">While we strive for accuracy, Al-Hudud Companion cannot guarantee 100% accuracy in content filtering. The extension is a tool to assist you, not a replacement for personal judgment.</span>
+                    </li>
+                    
+                    <li>
+                        <strong id="updatesTitle">Updates:</strong> 
+                        <span id="updatesText">The extension may be updated periodically to improve functionality and security.</span>
+                    </li>
+                    
+                    <li>
+                        <strong id="terminationTitle">Termination:</strong> 
+                        <span id="terminationText">You may disable or uninstall the extension at any time.</span>
+                    </li>
+                    
+                    <li>
+                        <strong id="liabilityTitle">Limitation of Liability:</strong> 
+                        <span id="liabilityText">The developers of Al-Hudud Companion are not liable for any damages or issues arising from the use or inability to use this extension.</span>
+                    </li>
+                    
+                    <li>
+                        <strong id="changesTitle">Changes to Terms:</strong> 
+                        <span id="changesText">These terms may be updated periodically. Continued use of the extension after changes constitutes acceptance of the new terms.</span>
+                    </li>
+                </ol>
+                
+                <p id="acknowledgmentText">By enabling Al-Hudud Companion, you acknowledge that you have read and agree to these terms.</p>
+            </div>
+        </div>
+    </div>
+
+  <script src="localization.js"></script>
+  <script src="challenge-system.js"></script>
+  <script src="theme-manager.js"></script>
+  <script src="islamic-ui-enhancer.js"></script>
+  <script src="popup-challenges.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
+

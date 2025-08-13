@@ -1,0 +1,560 @@
+/* Al-Hudud Companion Theme CSS */
+
+:root {
+  /* Font Variables */
+  --font-main: 'Roboto', sans-serif;
+  --font-headings: 'Poppins', sans-serif;
+  --font-arabic: 'Cairo', sans-serif;
+  --font-urdu: 'Noto Nastaliq Urdu', sans-serif;
+
+  /* Modern Light Theme */
+  --bg-light: #f5f5f5;
+  --text-light: #121212;
+  --text-muted-light: #4b4b4b;
+  --accent-light: #00bcd4; /* Cyan/Teal */
+  --accent-hover-light: #00a8bf; /* Darker Cyan/Teal for hover states */
+  --accent-text-light: #ffffff;
+  --card-bg-light: #ffffff;
+  --border-light: #dddddd;
+  --input-bg-light: #ffffff;
+  --input-border-light: #cccccc;
+  --button-secondary-bg-light: #e0e0e0;
+  --button-secondary-text-light: #333333;
+
+  /* Modern Dark Theme */
+  --bg-dark: #121212;
+  --text-dark: #f5f5f5;
+  --text-muted-dark: #b0b0b0;
+  --accent-dark: #00bcd4; /* Same accent for consistency */
+  --accent-hover-dark: #00a8bf; /* Darker Cyan/Teal for hover states */
+  --accent-text-dark: #ffffff;
+  --card-bg-dark: #1e1e1e;
+  --border-dark: #333333;
+  --input-bg-dark: #2a2a2a;
+  --input-border-dark: #444444;
+  --button-secondary-bg-dark: #333333;
+  --button-secondary-text-dark: #f5f5f5;
+
+  /* Spiritual Theme (Light) */
+  --bg-spiritual-light: #f0f7ff; /* Soft blue background */
+  --text-spiritual-light: #2c3e50; /* Dark blue text */
+  --text-muted-spiritual-light: #5d7b9e; /* Muted blue text */
+  --accent-spiritual-light: #3498db; /* Bright blue accent */
+  --accent-hover-spiritual-light: #2980b9; /* Darker blue for hover */
+  --accent-text-spiritual-light: #ffffff;
+  --card-bg-spiritual-light: #ffffff;
+  --border-spiritual-light: #d1e1f1;
+  --input-bg-spiritual-light: #ffffff;
+  --input-border-spiritual-light: #b8d4f1;
+  --button-secondary-bg-spiritual-light: #e6f0fa;
+  --button-secondary-text-spiritual-light: #2c3e50;
+
+  /* Spiritual Theme (Dark) */
+  --bg-spiritual-dark: #0f172a; /* Deep blue background */
+  --text-spiritual-dark: #e2e8f0; /* Light blue-gray text */
+  --text-muted-spiritual-dark: #94a3b8; /* Muted blue-gray text */
+  --accent-spiritual-dark: #38bdf8; /* Sky blue accent */
+  --accent-hover-spiritual-dark: #0ea5e9; /* Darker sky blue for hover */
+  --accent-text-spiritual-dark: #ffffff;
+  --card-bg-spiritual-dark: #1e293b; /* Slate blue card background */
+  --border-spiritual-dark: #334155; /* Darker slate blue border */
+  --input-bg-spiritual-dark: #1e293b;
+  --input-border-spiritual-dark: #334155;
+  --button-secondary-bg-spiritual-dark: #334155;
+  --button-secondary-text-spiritual-dark: #e2e8f0;
+
+  /* Status Colors */
+  --status-success-bg: #4CAF50;
+  --status-error-bg: #F44336;
+  --status-warning-bg: #FF9800;
+  --status-info-bg: #2196F3;
+  --status-text-color: #ffffff;
+
+  /* Spacing and Sizing */
+  --border-radius-small: 4px;
+  --border-radius-medium: 8px;
+  --border-radius-large: 12px;
+  --padding-small: 8px;
+  --padding-medium: 16px;
+  --padding-large: 24px;
+  --padding-xl: 32px;
+  
+  /* Shadows */
+  --shadow-subtle: 0 2px 5px rgba(0,0,0,0.05);
+  --shadow-medium: 0 4px 10px rgba(0,0,0,0.1);
+  --shadow-large: 0 8px 30px rgba(0,0,0,0.15);
+}
+
+/* Base Styles */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-main);
+  line-height: 1.6;
+  transition: background-color 0.3s ease, color 0.3s ease;
+  min-height: 100vh;
+}
+
+/* Theme Styles */
+body.theme-modern-light {
+  background-color: var(--bg-light);
+  color: var(--text-light);
+}
+
+body.theme-modern-dark {
+  background-color: var(--bg-dark);
+  color: var(--text-dark);
+}
+
+body.theme-spiritual-light {
+  background-color: var(--bg-spiritual-light);
+  color: var(--text-spiritual-light);
+}
+
+body.theme-spiritual-dark {
+  background-color: var(--bg-spiritual-dark);
+  color: var(--text-spiritual-dark);
+}
+
+/* RTL Language Support */
+html[dir="rtl"] body {
+  font-family: var(--font-arabic);
+}
+
+html[lang="ur"] body {
+  font-family: var(--font-urdu);
+}
+
+/* Headings */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-headings);
+  margin-bottom: var(--padding-medium);
+  line-height: 1.2;
+}
+
+/* Links */
+a {
+  color: var(--accent-light);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+a:hover {
+  color: var(--accent-hover-light);
+  text-decoration: underline;
+}
+
+.theme-modern-dark a {
+  color: var(--accent-dark);
+}
+
+.theme-modern-dark a:hover {
+  color: var(--accent-hover-dark);
+}
+
+.theme-spiritual-light a {
+  color: var(--accent-spiritual-light);
+}
+
+.theme-spiritual-light a:hover {
+  color: var(--accent-hover-spiritual-light);
+}
+
+.theme-spiritual-dark a {
+  color: var(--accent-spiritual-dark);
+}
+
+.theme-spiritual-dark a:hover {
+  color: var(--accent-hover-spiritual-dark);
+}
+
+/* Buttons */
+.btn {
+  display: inline-block;
+  padding: var(--padding-small) var(--padding-medium);
+  border: none;
+  border-radius: var(--border-radius-small);
+  cursor: pointer;
+  font-family: var(--font-main);
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-align: center;
+  transition: background-color 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-medium);
+}
+
+.btn:active {
+  transform: scale(0.98);
+  box-shadow: var(--shadow-subtle);
+}
+
+.btn-primary {
+  background-color: var(--accent-light);
+  color: var(--accent-text-light);
+}
+
+.btn-primary:hover {
+  background-color: var(--accent-hover-light);
+}
+
+.theme-modern-dark .btn-primary {
+  background-color: var(--accent-dark);
+}
+
+.theme-modern-dark .btn-primary:hover {
+  background-color: var(--accent-hover-dark);
+}
+
+.theme-spiritual-light .btn-primary {
+  background-color: var(--accent-spiritual-light);
+}
+
+.theme-spiritual-light .btn-primary:hover {
+  background-color: var(--accent-hover-spiritual-light);
+}
+
+.theme-spiritual-dark .btn-primary {
+  background-color: var(--accent-spiritual-dark);
+}
+
+.theme-spiritual-dark .btn-primary:hover {
+  background-color: var(--accent-hover-spiritual-dark);
+}
+
+.btn-secondary {
+  background-color: var(--button-secondary-bg-light);
+  color: var(--button-secondary-text-light);
+}
+
+.theme-modern-dark .btn-secondary {
+  background-color: var(--button-secondary-bg-dark);
+  color: var(--button-secondary-text-dark);
+}
+
+.theme-spiritual-light .btn-secondary {
+  background-color: var(--button-secondary-bg-spiritual-light);
+  color: var(--button-secondary-text-spiritual-light);
+}
+
+.theme-spiritual-dark .btn-secondary {
+  background-color: var(--button-secondary-bg-spiritual-dark);
+  color: var(--button-secondary-text-spiritual-dark);
+}
+
+/* Cards */
+.card {
+  background-color: var(--card-bg-light);
+  border-radius: var(--border-radius-medium);
+  padding: var(--padding-medium);
+  box-shadow: var(--shadow-subtle);
+  transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+.card:hover {
+  box-shadow: var(--shadow-medium);
+  transform: translateY(-2px);
+}
+
+.theme-modern-dark .card {
+  background-color: var(--card-bg-dark);
+}
+
+.theme-spiritual-light .card {
+  background-color: var(--card-bg-spiritual-light);
+}
+
+.theme-spiritual-dark .card {
+  background-color: var(--card-bg-spiritual-dark);
+}
+
+/* Form Elements */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+textarea,
+select {
+  width: 100%;
+  padding: var(--padding-small);
+  border: 1px solid var(--input-border-light);
+  border-radius: var(--border-radius-small);
+  background-color: var(--input-bg-light);
+  font-family: var(--font-main);
+  font-size: 0.9rem;
+  color: var(--text-light);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: var(--accent-light);
+  box-shadow: 0 0 0 2px rgba(0, 188, 212, 0.25);
+}
+
+.theme-modern-dark input[type="text"],
+.theme-modern-dark input[type="email"],
+.theme-modern-dark input[type="password"],
+.theme-modern-dark textarea,
+.theme-modern-dark select {
+  background-color: var(--input-bg-dark);
+  border-color: var(--input-border-dark);
+  color: var(--text-dark);
+}
+
+.theme-modern-dark input[type="text"]:focus,
+.theme-modern-dark input[type="email"]:focus,
+.theme-modern-dark input[type="password"]:focus,
+.theme-modern-dark textarea:focus,
+.theme-modern-dark select:focus {
+  border-color: var(--accent-dark);
+  box-shadow: 0 0 0 2px rgba(0, 188, 212, 0.25);
+}
+
+.theme-spiritual-light input[type="text"],
+.theme-spiritual-light input[type="email"],
+.theme-spiritual-light input[type="password"],
+.theme-spiritual-light textarea,
+.theme-spiritual-light select {
+  background-color: var(--input-bg-spiritual-light);
+  border-color: var(--input-border-spiritual-light);
+  color: var(--text-spiritual-light);
+}
+
+.theme-spiritual-light input[type="text"]:focus,
+.theme-spiritual-light input[type="email"]:focus,
+.theme-spiritual-light input[type="password"]:focus,
+.theme-spiritual-light textarea:focus,
+.theme-spiritual-light select:focus {
+  border-color: var(--accent-spiritual-light);
+  box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.25);
+}
+
+.theme-spiritual-dark input[type="text"],
+.theme-spiritual-dark input[type="email"],
+.theme-spiritual-dark input[type="password"],
+.theme-spiritual-dark textarea,
+.theme-spiritual-dark select {
+  background-color: var(--input-bg-spiritual-dark);
+  border-color: var(--input-border-spiritual-dark);
+  color: var(--text-spiritual-dark);
+}
+
+.theme-spiritual-dark input[type="text"]:focus,
+.theme-spiritual-dark input[type="email"]:focus,
+.theme-spiritual-dark input[type="password"]:focus,
+.theme-spiritual-dark textarea:focus,
+.theme-spiritual-dark select:focus {
+  border-color: var(--accent-spiritual-dark);
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+}
+
+/* Status Messages */
+.status {
+  padding: var(--padding-small);
+  border-radius: var(--border-radius-small);
+  margin-bottom: var(--padding-medium);
+  color: var(--status-text-color);
+}
+
+.status-success {
+  background-color: var(--status-success-bg);
+}
+
+.status-error {
+  background-color: var(--status-error-bg);
+}
+
+.status-warning {
+  background-color: var(--status-warning-bg);
+}
+
+.status-info {
+  background-color: var(--status-info-bg);
+}
+
+/* Utility Classes */
+.text-center {
+  text-align: center;
+}
+
+.text-right {
+  text-align: right;
+}
+
+.text-left {
+  text-align: left;
+}
+
+.text-muted {
+  color: var(--text-muted-light);
+}
+
+.theme-modern-dark .text-muted {
+  color: var(--text-muted-dark);
+}
+
+.theme-spiritual-light .text-muted {
+  color: var(--text-muted-spiritual-light);
+}
+
+.theme-spiritual-dark .text-muted {
+  color: var(--text-muted-spiritual-dark);
+}
+
+.mb-small {
+  margin-bottom: var(--padding-small);
+}
+
+.mb-medium {
+  margin-bottom: var(--padding-medium);
+}
+
+.mb-large {
+  margin-bottom: var(--padding-large);
+}
+
+.mt-small {
+  margin-top: var(--padding-small);
+}
+
+.mt-medium {
+  margin-top: var(--padding-medium);
+}
+
+.mt-large {
+  margin-top: var(--padding-large);
+}
+
+/* Accessibility */
+a:focus,
+button:focus,
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 3px solid var(--accent-light);
+  outline-offset: 2px;
+}
+
+.theme-modern-dark a:focus,
+.theme-modern-dark button:focus,
+.theme-modern-dark input:focus,
+.theme-modern-dark select:focus,
+.theme-modern-dark textarea:focus {
+  outline-color: var(--accent-dark);
+}
+
+.theme-spiritual-light a:focus,
+.theme-spiritual-light button:focus,
+.theme-spiritual-light input:focus,
+.theme-spiritual-light select:focus,
+.theme-spiritual-light textarea:focus {
+  outline-color: var(--accent-spiritual-light);
+}
+
+.theme-spiritual-dark a:focus,
+.theme-spiritual-dark button:focus,
+.theme-spiritual-dark input:focus,
+.theme-spiritual-dark select:focus,
+.theme-spiritual-dark textarea:focus {
+  outline-color: var(--accent-spiritual-dark);
+}
+
+/* Spiritual Elements */
+.spiritual-quote {
+  font-style: italic;
+  color: var(--text-muted-light);
+  text-align: center;
+  margin: var(--padding-large) auto;
+  padding: var(--padding-medium);
+  border-left: 3px solid var(--accent-light);
+  background-color: rgba(0, 188, 212, 0.05);
+  border-radius: var(--border-radius-small);
+  max-width: 90%;
+}
+
+.theme-modern-dark .spiritual-quote {
+  color: var(--text-muted-dark);
+  border-left-color: var(--accent-dark);
+  background-color: rgba(0, 188, 212, 0.05);
+}
+
+.theme-spiritual-light .spiritual-quote {
+  color: var(--text-muted-spiritual-light);
+  border-left-color: var(--accent-spiritual-light);
+  background-color: rgba(52, 152, 219, 0.05);
+}
+
+.theme-spiritual-dark .spiritual-quote {
+  color: var(--text-muted-spiritual-dark);
+  border-left-color: var(--accent-spiritual-dark);
+  background-color: rgba(56, 189, 248, 0.05);
+}
+
+html[dir="rtl"] .spiritual-quote {
+  border-left: none;
+  border-right: 3px solid var(--accent-light);
+}
+
+html[dir="rtl"].theme-modern-dark .spiritual-quote {
+  border-right-color: var(--accent-dark);
+}
+
+html[dir="rtl"].theme-spiritual-light .spiritual-quote {
+  border-right-color: var(--accent-spiritual-light);
+}
+
+html[dir="rtl"].theme-spiritual-dark .spiritual-quote {
+  border-right-color: var(--accent-spiritual-dark);
+}
+
+/* Icon Styling */
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.icon-sm {
+  width: 16px;
+  height: 16px;
+}
+
+.icon-lg {
+  width: 32px;
+  height: 32px;
+}
+
+.icon-accent {
+  color: var(--accent-light);
+}
+
+.theme-modern-dark .icon-accent {
+  color: var(--accent-dark);
+}
+
+.theme-spiritual-light .icon-accent {
+  color: var(--accent-spiritual-light);
+}
+
+.theme-spiritual-dark .icon-accent {
+  color: var(--accent-spiritual-dark);
+}
+

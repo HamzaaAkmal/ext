@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Al-Hudud Companion - Commitment Quiz</title>
+  <link rel="stylesheet" href="quiz_page.css">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Poppins:wght@600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="container">
+    <div class="icon">
+        <svg xmlns="http://www.w3.org/2000/svg" enable-background="new 0 0 24 24" height="48px" viewBox="0 0 24 24" width="48px" fill="#000000"><g><rect fill="none" height="24" width="24"/></g><g><g><path d="M12,1L3,5v6c0,5.55,3.84,10.74,9,12c5.16-1.26,9-6.45,9-12V5L12,1z M12,11.99h7c-0.53,4.12-3.28,7.79-7,8.94V12H5V6.3l7-3.11 V11.99z"/></g></g></svg>
+    </div>
+    <h1>Commitment Quiz</h1>
+    <p>To disable Al-Hudud Companion's protection, you must pass this short quiz to confirm your intention and understanding.</p>
+
+    <div class="progress-bar-container">
+      <div id="quizProgressBar" class="progress-bar"></div>
+    </div>
+    <div id="progressText" class="progress-text">0%</div>
+
+    <div class="quiz-area">
+        <div id="question-number" class="question-meta">Question 1 of 50</div>
+        <div id="question-text" class="question-main">Loading question...</div>
+        <div id="options-area" class="options-grid">
+            <!-- Options will be inserted here by JavaScript -->
+            <p class="loading-message">Loading questions...</p>
+        </div>
+        <div id="statusMessage" class="status-message" aria-live="polite"></div> <!-- This can be used for immediate feedback messages too -->
+        <button id="next-button" class="btn-primary" disabled>Next</button>
+        <button id="submit-button" class="btn-primary" style="display: none;" disabled>Submit</button> <!-- Initially hidden -->
+    </div>
+
+    <div id="results-area" class="results-area" style="display: none;">
+        <h2 id="resultsTitle">Quiz Results</h2>
+        <p id="resultsScore" class="score-display">Your Score: 0/0 (0%)</p>
+        <p id="resultsStatus" class="status-message result-status">Status: Pending</p> <!-- Added result-status class for specific styling -->
+        <p id="resultsMessage" class="info-text result-message">Thank you for completing the quiz.</p> <!-- Added result-message class -->
+        <button id="closeQuizButton" class="btn-primary">Close</button>
+    </div>
+
+    <button id="cancel-button" class="btn-secondary">Cancel and Keep Protection</button>
+
+     <div class="branding">
+        By Muslims, for Muslims | Powered by Downlabs
+    </div>
+  </div>
+
+  <script src="quiz_page.js"></script>
+</body>
+</html>
